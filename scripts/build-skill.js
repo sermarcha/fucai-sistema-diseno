@@ -326,6 +326,36 @@ function checkWebCss() {
   return { issues, filesChecked, hexChecked };
 }
 
+/* ====== [B9] alcance de pantalla: la impresion no consume grupos de UI ===== */
+// `radius`, `elevation`, `motion`, `focus` y `layout.breakpoint` son grupos de
+// PANTALLA. Word, PowerPoint y Excel son planos. Hasta ahora eso era una
+// convencion escrita en prosa que nada impedia romper: bastaba con que alguien
+// leyera `elevation.sm` desde fucai_docx.js para que un documento empezara a
+// llevar sombra. Esta comprobacion lo hace fallar.
+const PRINT_GENERATORS = [
+  "scripts/generators/fucai_docx.js",
+  "scripts/generators/fucai_pptx.js",
+  "scripts/generators/fucai_xlsx.py",
+];
+const SCREEN_ONLY_GROUPS = ["radius", "elevation", "motion", "focus", "layout.breakpoint"];
+
+function checkScreenScope() {
+  const issues = [];
+  let filesChecked = 0;
+  for (const rel of PRINT_GENERATORS) {
+    const p = path.join(ROOT, rel);
+    if (!fs.existsSync(p)) { issues.push(rel + ": ARCHIVO FALTANTE"); continue; }
+    filesChecked++;
+    // Se ignoran comentarios de linea para no castigar una mencion explicativa.
+    const src = fs.readFileSync(p, "utf8").split("\n")
+      .filter((l) => !/^\s*(\/\/|#|\*)/.test(l)).join("\n");
+    for (const g of SCREEN_ONLY_GROUPS)
+      if (new RegExp('["\'`]' + g.replace(".", "\\.") + '[.\\"\'`]').test(src))
+        issues.push(rel + ": consume `" + g + ".*`, que es un grupo solo de pantalla (los documentos son planos)");
+  }
+  return { issues, filesChecked };
+}
+
 /* ==== [B8] ventana de serie de las rampas, por tema (dataviz en oscuro) ==== */
 // Cierra el vacio «las rampas de visualizacion de datos no se re-especifican
 // para fondo negro» (analisis-de-vacios.md §3).
@@ -657,7 +687,13 @@ function main() {
   if (rr.issues.length) rr.issues.forEach((i) => console.log("    \u2717 " + i));
   else console.log("    \u2713 lo declarado en color.md coincide con el cálculo (" + rr.rowsChecked + " celdas)");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues);
+  console.log("\n[B9] Alcance de pantalla (los generadores de impresión no leen grupos de UI):");
+  const rp = checkScreenScope();
+  console.log("    generadores revisados: " + rp.filesChecked + " | grupos vigilados: " + SCREEN_ONLY_GROUPS.join(", "));
+  if (rp.issues.length) rp.issues.forEach((i) => console.log("    \u2717 " + i));
+  else console.log("    \u2713 docx, pptx y xlsx siguen planos");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues, rp.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -673,4 +709,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, checkScreenScope, emitBundle, GEN_TARGETS };
