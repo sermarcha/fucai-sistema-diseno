@@ -41,6 +41,102 @@ y el versionado es [Semántico](https://semver.org/lang/es/) (MAJOR.MINOR.PATCH)
   sino de generador, y reetiquetarlos habría sido maquillar el inventario.
 
 
+## [1.10.0] — 2026-12-03
+
+Entrega C del plan de redes, impresos e indumentaria: **redes sociales, producción
+de imprenta e imagen ética**. El hilo que une las tres es el mismo: había reglas
+que solo vivían en prosa, y la prosa deriva.
+
+### Añadido
+
+- **`social.*` — cuatro lienzos de redes, nombrados por geometría y no por red.**
+  `vertical` (4:5, el default), `cuadrado` (1:1), `completo` (9:16) y `enlace`
+  (1,91:1). Un 4:5 sirve igual en Instagram que en Facebook; nombrarlos `igFeed`
+  ataría la marca a una plataforma, y el sitio está migrando de Squarespace a
+  Shopify. Cada formato declara su procedencia en `$extensions.fucai`: `fuente`
+  (URL oficial), `verificado` (fecha) y `estado`.
+- **`social.marca.*` — mínimos de marca en pantalla pequeña**, en fracciones del
+  lienzo y no en píxeles: la fracción sigue valiendo cuando la plataforma cambia
+  su recomendación. Los tres son `[POR CONFIRMAR]`.
+- **`print.*` — producción de imprenta**: sangrado, margen de seguridad,
+  resolución, perfil de color y formato de entrega.
+- **`04_componentes/social/formatos.md`** — los lienzos, sus zonas seguras, la
+  marca en pantalla pequeña y la producción de imprenta, con tablas `[GEN]`.
+- **`04_componentes/social/plantillas.md`** — **seis** plantillas por función:
+  dato héroe, voz de la comunidad, relato de territorio, pilar de marca,
+  convocatoria y Tienda FUCAI. Cada una nombra quién la consume hoy.
+- **`04_componentes/social/canales/whatsapp.md`** — el canal de más uso diario
+  real entra al sistema. Convención de nombres de grupo, imagen de grupo y, sobre
+  todo, protección de datos y de personas.
+- **Chequeo ético de selección de imagen** en `02_identidad-visual/fotografia.md`:
+  seis preguntas antes de publicar, estructura de consentimiento, protección de
+  identidad de niñez, edición permitida y prohibida, y formato de crédito.
+- **`skill/fucai-branding/references/redes.md`** — referencia nueva del skill.
+- **Specimen**: sección de lienzos de redes con las **zonas seguras dibujadas a
+  escala** desde los tokens, y tabla de producción de imprenta.
+- **Extensiones de la taxonomía**: unidad `mm` en `dimension`, tipo `string`
+  acotado a dos valores normativos de imprenta, y la convención de procedencia
+  `$extensions.fucai`.
+
+### Verificaciones nuevas
+
+Las tres se probaron inyectando deriva a propósito.
+
+- **`[B12]` — las medidas de plataforma caducan.** Falla si un formato no declara
+  fuente, fecha y estado, si su geometría no cierra, si una fracción se sale de
+  `[0,1)` o si la tabla de equivalencias en píxeles no coincide con el cálculo.
+  **Avisa** (sin romper el build) cuando la fecha pasa de doce meses o el estado
+  sigue `por-confirmar`: una medida caducada no es culpa del PR de hoy, pero
+  tiene que verse.
+- **`[B13]` — la prosa no vuelve a inventar medidas.** Falla ante cualquier par
+  de píxeles escrito a mano que no sea un lienzo declarado, ante la cita de un
+  `social.formato.*` inexistente, y ante una ficha de pieza que no diga en qué
+  lienzo se compone. Escape explícito `<!-- medidas-libres: motivo -->` para los
+  contraejemplos.
+- **`[B14]` — el espejo del skill no contradice a su fuente.** Nace de un fallo
+  real y vivo: `subbrands.md` sigue diciendo que Tienda FUCAI usa subpaleta
+  extendida cuando la taxonomía registra que se descartó en 2026-06, y nadie lo
+  vio en meses porque nada lo miraba.
+
+### Cambiado
+
+- **Las medidas salen de la prosa.** Estaban escritas a mano en siete archivos
+  —`post.md`, `story.md`, `carrusel.md`, cinco guías de canal y `canva.md`—,
+  ninguna con fuente. Ahora todas citan `social.formato.*`.
+- **El lienzo principal estaba desactualizado**, y es justo lo que motivó la
+  regla: Meta recomienda **1440 × 1800**, no el 1080 × 1350 que el repositorio
+  daba por bueno desde julio de 2026. Verificado el 2026-12-03 en la guía de
+  anuncios de Meta.
+- **La producción de imprenta deja de ser una frase.** Vivía en una sola línea de
+  `color-system.md`; pasa a `print.*` **sin cambiar ningún valor**, y la prosa es
+  ahora una tabla `[GEN]`.
+- **Skill `fucai-branding` a 3.4**: ruteo con `references/redes.md`, regla dura 10
+  reescrita («nunca escribas una medida de memoria») y checklist con dos filas
+  nuevas, una de redes y otra de imagen con personas.
+- **`LinkedIn` y `X` se quedan sin lienzo a propósito.** `canales/inventario.md`
+  todavía no dice si esas cuentas están activas, y el sistema no tokeniza medidas
+  de una red que quizá no se use.
+
+### Corregido
+
+- **La entrada «Sin CI» de `analisis-de-vacios.md` §7 llevaba meses en rojo sin
+  serlo**: `.github/workflows/ci.yml` existe desde junio de 2026.
+
+### Registrado, sin resolver
+
+- **El CSS del sitio en vivo no es el del repositorio.** Se descargó el que de
+  verdad sirve `www.fucaicolombia.org` (484 KB) y no tiene nada que ver con
+  `04_componentes/web/squarespace/fucai-custom.css`, que **nunca se publicó**:
+  conserva sin sustituir los marcadores `HERO_ID` y `ALIADOS_ID`. Consecuencia:
+  **`[B4]` verifica un archivo que nadie usa**. El sitio es disciplinado (8 hex
+  fuera de paleta en 484 KB) pero incumple la pastilla completa y la prohibición
+  de sombras de color, y dejó a la vista **dos huecos reales del sistema**: falta
+  un naranja de texto (el naranja da 3.9:1 y no alcanza el cuerpo) y falta un
+  octavo paso de espaciado. No se tocó el sitio: está fuera de alcance. Acta en
+  `analisis-de-vacios.md` §12.
+- **Nueve decisiones abiertas** —de marca, éticas y de proveedor— en
+  `analisis-de-vacios.md` §11.
+
 ## [1.9.0] — 2026-09-28
 
 MINOR: capa funcional `state.*` y extensión `carto.*`, el medio correo cerrado de punta

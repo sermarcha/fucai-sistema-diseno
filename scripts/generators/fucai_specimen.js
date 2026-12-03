@@ -20,6 +20,43 @@ const OUT = path.join(OUT_DIR, "specimen.html");
 const hex = (p) => String(T.raw(p)).toUpperCase();
 const pt = (p) => T.raw(p).value;
 
+/* --- lienzos de redes: se dibujan A ESCALA desde social.formato.* ---------- */
+// La zona segura es una FRACCIÓN del alto, así que el dibujo sale solo: si
+// mañana cambia el token, cambia la franja gris de la miniatura. Un specimen que
+// hay que actualizar a mano no sirve de muestrario.
+const FORMATOS = [...new Set(Object.keys(T.flat)
+  .filter((k) => k.startsWith("social.formato."))
+  .map((k) => k.split(".")[2]))].sort();
+
+function lienzo(nombre) {
+  const a = T.raw("social.formato." + nombre + ".ancho").value;
+  const h = T.raw("social.formato." + nombre + ".alto").value;
+  const za = T.raw("social.formato." + nombre + ".zonaSegura.arriba");
+  const zb = T.raw("social.formato." + nombre + ".zonaSegura.abajo");
+  const ext = T.extensions("social.formato." + nombre) || {};
+  const ALTO = 150;                       // alto de la miniatura, en px de pantalla
+  const w = Math.round(ALTO * (a / h));
+  const logo = Math.round(a * T.raw("social.marca.logoMinAncho"));
+  const texto = Math.round(a * T.raw("social.marca.textoMin"));
+  const margen = Math.round(Math.min(a, h) * T.raw("social.marca.margen"));
+  const sello = ext.estado === "verificado"
+    ? '<span class="ok">verificado</span>'
+    : '<span class="pc">[POR CONFIRMAR]</span>';
+  const franja = (frac, borde) => frac > 0
+    ? `<div class="zs" style="height:${(frac * 100).toFixed(1)}%;${borde}"></div>` : "";
+  return `<figure class="lienzo">
+  <div class="marco" style="width:${w}px;height:${ALTO}px">
+    ${franja(za, "top:0")}
+    ${franja(zb, "bottom:0")}
+    <div class="focal"></div>
+  </div>
+  <figcaption><strong>${nombre}</strong> ${sello}<br>
+  ${a} × ${h} px<br>
+  <small>logo ≥ ${logo} px · texto ≥ ${texto} px · margen ${margen} px</small><br>
+  <small>zona segura: ${(za * 100).toFixed(0)} % / ${(zb * 100).toFixed(0)} %</small></figcaption>
+</figure>`;
+}
+
 /* --- contraste WCAG (misma fórmula que build-skill.js) --- */
 function relLum(h) {
   const s = String(h).replace("#", "");
@@ -104,6 +141,15 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
   .sp span { display:inline-block; height:12px; background:${N}; }
   .sp code,.sp small { font-size:11px; color:${GT}; width:80px; }
   .verde-note { color:${V}; font-weight:bold; }
+  .lienzos { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; margin-top:8px; }
+  .lienzo { margin:0; text-align:center; font-size:11px; color:${GT}; }
+  .marco { position:relative; background:${AC}; border:1px solid ${GL}; margin:0 auto 6px; }
+  .zs { position:absolute; left:0; right:0; background:repeating-linear-gradient(45deg, ${GL} 0 4px, transparent 4px 8px); }
+  .focal { position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; background:${N}; }
+  .lienzo figcaption { line-height:1.4; }
+  .ok { color:${V}; font-weight:bold; }
+  .pc { color:${N}; font-weight:bold; }
+  .imprenta td:first-child { white-space:nowrap; }
   footer { margin-top:48px; border-top:3px solid ${N}; padding-top:8px; font-size:11px; color:${GB}; font-style:italic; }
 </style></head><body>
 <h1>Sistema de Diseño FUCAI</h1>
@@ -144,6 +190,25 @@ El durazno nunca es color de texto sobre claro (${ratio(hex("color.durazno"), B)
 
 <h2>Escala de espaciado (base 8 pt)</h2>
 ${spaceRow}
+
+<h2>Lienzos de redes (zonas seguras a escala)</h2>
+<p>Dibujados desde <code>social.formato.*</code>. La trama gris es la franja que
+tapa la interfaz de la aplicación: ahí no va texto, ni logo, ni un rostro. El
+punto negro marca el centro focal. Cada medida guarda su fuente y su fecha, y
+<code>[B12]</code> avisa cuando pasa de doce meses.</p>
+<div class="lienzos">${FORMATOS.map(lienzo).join("")}</div>
+
+<h2>Producción de imprenta</h2>
+<p>Esto es imprenta, no documento de oficina: un <code>.docx</code> se imprime en
+una impresora de escritorio y no lleva sangrado ni perfil de color.</p>
+<table class="imprenta">
+<tr><th>Parámetro</th><th>Valor</th></tr>
+<tr><td>Sangrado por lado</td><td>${T.raw("print.sangrado").value} ${T.raw("print.sangrado").unit}</td></tr>
+<tr><td>Margen de seguridad</td><td>${T.raw("print.margenSeguridad").value} ${T.raw("print.margenSeguridad").unit} <span class="pc">[POR CONFIRMAR]</span></td></tr>
+<tr><td>Resolución mínima</td><td>${T.raw("print.resolucion")} dpi</td></tr>
+<tr><td>Espacio de color</td><td>${T.raw("print.perfilColor")}</td></tr>
+<tr><td>Formato de entrega</td><td>${T.raw("print.formatoEntrega")}</td></tr>
+</table>
 
 <footer>Fundación Caminos de Identidad — FUCAI · www.fucaicolombia.org · generado por scripts/generators/fucai_specimen.js</footer>
 </body></html>`;

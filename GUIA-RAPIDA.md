@@ -62,16 +62,30 @@ siempre en cifra; pilares en *cursiva*, uno por apertura; pueblos indígenas con
 mayúscula y su grafía propia. Filtro antes de publicar: *¿habla desde la fuerza
 o desde la carencia?* Si es desde la carencia, se reescribe.
 
-## Redes exprés (carrusel 1080×1350)
+## Redes exprés
 
-5–9 láminas: gancho → desarrollo → **dato héroe** → cierre CTA. Máx. 2 láminas
-intensas; una idea (≤ 40 palabras) y un foco por lámina; Space Grotesk +
+**Nunca escribas una medida de memoria.** Cuatro lienzos, nombrados por geometría
+y no por red, en `social.formato.*`: `vertical` (4:5, el default), `cuadrado`,
+`completo` (9:16) y `enlace`. Cada uno guarda su fuente y su fecha, porque las
+medidas de plataforma caducan. Tabla completa: `04_componentes/social/formatos.md`.
+
+**Seis plantillas, por función** (`04_componentes/social/plantillas.md`): dato
+héroe · voz de la comunidad · relato de territorio · pilar de marca · convocatoria
+· Tienda FUCAI.
+
+**Carrusel:** 5–9 láminas, gancho → desarrollo → **dato héroe** → cierre CTA. Máx.
+2 láminas intensas; una idea (≤ 40 palabras) y un foco por lámina; Space Grotesk +
 Carlito; texto sobre foto con degradado ≥ 4.5:1; cierre con slogan y URL.
-Checklist completa: `04_componentes/social/carrusel.md`.
+Checklist: `04_componentes/social/carrusel.md`.
+
+**Siempre:** texto alternativo · hashtags con mayúscula inicial por palabra ·
+nada crítico solo en la imagen · ningún rostro bajo texto, logo o zona segura.
 
 ## Antes de entregar
 
 ¿Un foco y aire? · ¿Verde solo territorio? · ¿Contraste ok? · ¿Léxico ético? ·
-¿Slogan/pilar presente? · ¿Foto con consentimiento (nunca IA para personas)? ·
+¿Slogan/pilar presente? · ¿Foto con consentimiento **para ese uso** (nunca IA para
+personas)? · ¿Pasó el chequeo de selección de imagen (seis preguntas)? ·
+¿La medida de red salió de un token y no de la memoria? ·
 Word: ¿fondo blanco y `check_fucai.py` en verde? · Nombre:
 `FUCAI_TipoDocumento_Tema_AAAA-MM.ext`.

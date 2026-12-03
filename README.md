@@ -83,10 +83,29 @@ npm run qa:docx -- <archivo>      # QA de un .docx generado
 
 ## Estado
 
-`v1.9.0` — sistema en operación: fuente de verdad poblada y verificada (24 tablas
-`[GEN]`, 125 celdas, contraste WCAG calculado, temas y CSS web), capa estratégica
+`v1.10.0` — sistema en operación: fuente de verdad poblada y verificada (29 tablas
+`[GEN]`, 159 celdas, contraste WCAG calculado, temas y CSS web), capa estratégica
 completa, generadores token-driven (docx/pptx/xlsx), componentes de
 documento/presentación/redes/correo/web/cartografía/AppSheet/publicaciones,
 **capa funcional `state.*`** para interfaces y **extensión `carto.*`** para mapas,
-skill empaquetable y guía rápida (`GUIA-RAPIDA.md`). Pendientes y decisiones abiertas:
-ver `07_gobernanza/analisis-de-vacios.md` y `CHANGELOG.md`.
+skill empaquetable y guía rápida (`GUIA-RAPIDA.md`).
+
+La v1.10.0 añade **redes sociales, imprenta e imagen ética**. Lo nuevo de fondo no
+son los tokens sino lo que llevan dentro: las medidas de una red social **no son
+decisiones de FUCAI**, son hechos de una plataforma ajena que caducan sin avisar,
+así que cada lienzo (`social.*`) guarda **de dónde salió y cuándo se comprobó**.
+La regla no es teórica: al verificarlos, el lienzo principal llevaba meses
+desactualizado. La producción de imprenta (`print.*`) sale de una frase suelta y
+pasa a token, sin cambiar ningún valor. Y la fotografía gana el **chequeo ético de
+selección**: seis preguntas antes de publicar, donde una sola respuesta negativa
+basta para no publicar.
+
+Tres verificaciones nuevas, las tres probadas inyectando deriva a propósito:
+`[B12]` (toda medida con fuente y fecha, con aviso a los doce meses), `[B13]` (la
+prosa no vuelve a inventar medidas) y `[B14]` (el espejo del skill no contradice a
+su fuente).
+
+Pendientes y decisiones abiertas: ver `07_gobernanza/analisis-de-vacios.md` y
+`CHANGELOG.md`. Dos que conviene conocer: **el CSS del sitio en vivo no es el del
+repositorio** —el del repo nunca se publicó, así que `[B4]` verifica un archivo que
+nadie usa— y **la protección de identidad de niñez** sigue sin decisión tomada.

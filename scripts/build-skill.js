@@ -411,7 +411,7 @@ function checkSocialFormats() {
 //   3. Cada ficha cita al menos un lienzo. Una ficha de pieza que no dice en qué
 //      lienzo se compone deja la decisión a quien abra Canva.
 const SOCIAL_DIR = path.join(ROOT, "04_componentes", "social");
-const SOCIAL_EXTRA = ["skill/fucai-branding/references/canva.md"];
+const SOCIAL_EXTRA = ["skill/fucai-branding/references/canva.md", "skill/fucai-branding/references/redes.md"];
 const FICHAS_CON_LIENZO = ["post.md", "story.md", "carrusel.md", "plantillas.md", "formatos.md"];
 const LIBRES_RE = /<!--\s*medidas-libres:/;
 const PX_PAIR = /(\d{3,4})\s*[x×]\s*(\d{3,4})/g;
@@ -493,6 +493,18 @@ const ESPEJOS = [
     ],
   },
   {
+    // Un espejo puede condensar VARIOS documentos fuente: `redes.md` resume las
+    // reglas transversales de formatos.md y el juego de plantillas de plantillas.md.
+    fuente: ["04_componentes/social/formatos.md", "04_componentes/social/plantillas.md"],
+    espejo: "skill/fucai-branding/references/redes.md",
+    frases: [
+      "no por sus carencias",
+      "nunca tapar un rostro",
+      "un elemento focal por pieza",
+      "titular suelto",
+    ],
+  },
+  {
     fuente: "04_componentes/social/carrusel.md",
     espejo: "skill/fucai-branding/references/canva.md",
     frases: [
@@ -513,19 +525,24 @@ function checkEspejos() {
   const issues = [];
   let paresChecked = 0, frasesChecked = 0;
   for (const e of ESPEJOS) {
-    const pf = path.join(ROOT, e.fuente), pe = path.join(ROOT, e.espejo);
-    if (!fs.existsSync(pf)) { issues.push(e.fuente + ": ARCHIVO FALTANTE (documento fuente)"); continue; }
+    const fuentes = Array.isArray(e.fuente) ? e.fuente : [e.fuente];
+    const faltan = fuentes.filter((f) => !fs.existsSync(path.join(ROOT, f)));
+    if (faltan.length) { faltan.forEach((f) => issues.push(f + ": ARCHIVO FALTANTE (documento fuente)")); continue; }
+    const pe = path.join(ROOT, e.espejo);
     if (!fs.existsSync(pe)) { issues.push(e.espejo + ": ARCHIVO FALTANTE (espejo del skill)"); continue; }
     paresChecked++;
-    const sf = plano(fs.readFileSync(pf, "utf8")), se = plano(fs.readFileSync(pe, "utf8"));
+    const nombreFuente = fuentes.join(" + ");
+    // La fuente es el conjunto: una regla puede vivir en cualquiera de ellos.
+    const sf = plano(fuentes.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n"));
+    const se = plano(fs.readFileSync(pe, "utf8"));
     for (const frase of e.frases) {
       frasesChecked++;
       const f = plano(frase);
       const enFuente = sf.includes(f), enEspejo = se.includes(f);
       if (enFuente && !enEspejo)
-        issues.push(e.espejo + ': le falta la regla "' + frase + '", que sí está en ' + e.fuente + " (el espejo se quedó atrás)");
+        issues.push(e.espejo + ': le falta la regla "' + frase + '", que sí está en ' + nombreFuente + " (el espejo se quedó atrás)");
       else if (!enFuente && enEspejo)
-        issues.push(e.fuente + ': le falta la regla "' + frase + '", que sí está en ' + e.espejo + " (el espejo se adelantó: la fuente manda)");
+        issues.push(nombreFuente + ': le falta la regla "' + frase + '", que sí está en ' + e.espejo + " (el espejo se adelantó: la fuente manda)");
       else if (!enFuente && !enEspejo)
         issues.push('la regla "' + frase + '" ya no está en ninguno de los dos — si se retiró a propósito, quítala de ESPEJOS en build-skill.js');
     }

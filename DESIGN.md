@@ -437,15 +437,20 @@ sección → cierre.
   líneas blancas, logo blanco arriba a la izquierda.
 - **C · Mensaje institucional:** fondo naranja (o verde para territorio), logo blanco
   centrado, ≤ 3 líneas, slogan en cursiva.
-- **Tamaños:** carrusel/post vertical **1080×1350 (4:5, default)** · IG post cuadrado
-  1080×1080 · IG Stories/Reels 1080×1920 · LinkedIn post 1200×627 · LinkedIn banner
-  1584×396 · Facebook post 1200×630 · FB cover 820×312 · YouTube thumb 1280×720 ·
-  YouTube banner 2560×1440.
+- **Tamaños — no se escriben de memoria.** Son tokens `social.formato.*`, nombrados
+  por geometría y no por red: `vertical` (4:5, **1440 × 1800**, el default),
+  `cuadrado` (1:1), `completo` (9:16) y `enlace` (1,91:1, para `og:image`). Cada uno
+  guarda su fuente oficial y su fecha de verificación, porque las medidas de
+  plataforma caducan: al comprobarlas el 2026-12-03, el lienzo principal llevaba
+  meses desactualizado. Detalle y zonas seguras en `04_componentes/social/formatos.md`.
+- **Seis plantillas por función** (`04_componentes/social/plantillas.md`): dato héroe,
+  voz de la comunidad, relato de territorio, pilar de marca, convocatoria y Tienda
+  FUCAI. Las estructuras A/B/C de arriba son la forma corta de las cuatro primeras.
 
 **Carrusel narrativo (formato principal de redes; reglas de la revisión 2026-07,
 detalle en `04_componentes/social/carrusel.md`):**
 
-- 5–9 láminas 1080×1350 con arco **gancho → desarrollo → dato héroe → cierre CTA**
+- 5–9 láminas en `social.formato.vertical` con arco **gancho → desarrollo → dato héroe → cierre CTA**
   (estructura VJACel). Una idea por lámina, ≤ 40 palabras.
 - La proporción 60-25-10-5 se mide **sobre el carrusel completo**: máximo **2
   láminas** con fondo a sangre naranja/verde (gancho y cierre); el resto respira en
@@ -462,8 +467,15 @@ detalle en `04_componentes/social/carrusel.md`):**
   paleta estricta sin amarillos/azules; verde solo territorio; texturas culturales
   (p. ej. kanaas Wayuu) solo si la pieza habla de ese territorio, un patrón por
   pieza, en tinte de la paleta.
-- Guías por canal (LinkedIn, Instagram, Facebook, X, TikTok) en
-  `04_componentes/social/canales/`.
+- Guías por canal (LinkedIn, Instagram, Facebook, X, TikTok y **WhatsApp**) en
+  `04_componentes/social/canales/`. WhatsApp es de otra naturaleza —canal de
+  conversación, no de publicación— y sus reglas duras son de **protección de datos
+  y de personas**, no de composición.
+- **Accesibilidad de toda pieza:** texto alternativo obligatorio con voz FUCAI;
+  hashtags con mayúscula inicial por palabra; nada crítico solo en la imagen;
+  subtítulos en todo video; ningún rostro bajo texto, logo o zona segura.
+- **Producción de imprenta** (distinta del documento de oficina): tokens `print.*`
+  — sangrado, margen de seguridad, resolución, perfil de color y formato de entrega.
 
 ### Email / mailing
 

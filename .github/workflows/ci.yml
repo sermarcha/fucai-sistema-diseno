@@ -1,7 +1,12 @@
 name: QA Sistema de Diseño FUCAI
 
 # Verifica la integridad del sistema en cada cambio: tokens válidos, tablas [GEN]
-# en sincronía con los tokens, y que el compilador del skill corre.
+# en sincronía con los tokens, el specimen, la QA de las tres plantillas de oficina
+# y el empaquetado del skill.
+#
+# Desde la v1.10.0 el compilador trae además [B12] (toda medida de red con fuente y
+# fecha; avisa a los doce meses), [B13] (la prosa no inventa medidas) y [B14] (el
+# espejo del skill no contradice a su documento fuente).
 on:
   push:
     branches: [ main ]
@@ -35,8 +40,17 @@ jobs:
       - name: tokens.json es JSON válido
         run: npm run tokens:check
 
-      - name: Verificar tablas [GEN] vs tokens (build-skill)
+      - name: Verificaciones del compilador ([GEN], [B2]-[B5], [B12]-[B14])
         run: node scripts/build-skill.js
+
+      - name: Specimen (humo)
+        run: npm run specimen
+
+      - name: QA de las tres plantillas de oficina
+        run: |
+          python scripts/check_fucai.py skill/fucai-branding/assets/templates/FUCAI_Informe_Base.docx
+          python scripts/check_fucai.py skill/fucai-branding/assets/templates/FUCAI_Presentacion_Base.pptx
+          python scripts/check_fucai.py skill/fucai-branding/assets/templates/FUCAI_Presupuesto_Base.xlsx
 
       - name: Empaquetar skill (humo)
         run: node scripts/build-skill.js --package
