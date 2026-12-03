@@ -50,6 +50,44 @@ const rampas = ["naranja", "verde", "neutral"].map((n) => [n,
   [1, 2, 3, 4, 5, 6, 7].map((i) => String(T.raw("dataviz.ramp." + n + "." + i)).toUpperCase())]);
 const spaces = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 
+/* --- tema oscuro: el specimen es su primer consumidor programático --------
+ * Hasta ahora ningún script leía 03_tokens/temas/*.json: solo los validaba
+ * [B3]. Aquí el modo oscuro se renderiza DESDE el tema, así que un cambio en
+ * oscuro.json se ve en la página, igual que pasa con los tokens base.
+ */
+const DARK = JSON.parse(fs.readFileSync(
+  path.join(ROOT, "03_tokens", "temas", "oscuro.json"), "utf8"));
+const dk = (g, k) => String(DARK[g][k].$value).toUpperCase();
+
+// Ventana de pasos utilizables como serie (misma regla que [B8] en build-skill.js):
+// >= 3:1 contra la superficie del tema, >= 1.25:1 contra el paso anterior, y
+// nunca el negro.
+const SERIES_MIN_CONTRAST = 3.0, SERIES_MIN_STEP = 1.25;
+function seriesWindow(hexes, surface) {
+  const black = hex("color.negro");
+  const ok = (h) => h.toUpperCase() !== black && contrast(h, surface) >= SERIES_MIN_CONTRAST;
+  let start = -1;
+  for (let i = 0; i < hexes.length; i++) if (ok(hexes[i])) { start = i; break; }
+  if (start < 0) return null;
+  let end = start;
+  while (end + 1 < hexes.length && ok(hexes[end + 1]) &&
+         contrast(hexes[end], hexes[end + 1]) >= SERIES_MIN_STEP) end++;
+  return { start: start + 1, end: end + 1 };
+}
+const DARK_PAGE = dk("surface", "page");
+const ventanas = Object.fromEntries(rampas.map(([n, cells]) => [n, {
+  claro: seriesWindow(cells, hex("color.blanco")),
+  oscuro: seriesWindow(cells, DARK_PAGE),
+}]));
+const vTxt = (w) => (w ? "pasos " + w.start + "\u2013" + w.end : "ninguno");
+
+// Fila de rampa con la ventana de serie marcada para un tema dado.
+const rampRowTheme = (n, cells, w) => `<div class="ramp"><span class="rlabel">${n}</span>${cells
+  .map((c, i) => {
+    const inWin = w && i + 1 >= w.start && i + 1 <= w.end;
+    return `<span class="cell${inWin ? " serie" : ""}" style="background:${c}" title="${c} \u2014 paso ${i + 1}${inWin ? " (serie)" : " (solo relleno)"}"></span>`;
+  }).join("")}<span class="rwin">${vTxt(w)}</span></div>`;
+
 const N = hex("color.naranja"), NO = hex("color.naranja-oscuro"), A = hex("color.arena"),
   AC = hex("color.arena-claro"), V = hex("color.verde"), B = hex("color.blanco"),
   K = hex("color.negro"), GT = hex("color.gris-texto"), GB = hex("color.gris-borde"),
@@ -104,6 +142,16 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
   .sp span { display:inline-block; height:12px; background:${N}; }
   .sp code,.sp small { font-size:11px; color:${GT}; width:80px; }
   .verde-note { color:${V}; font-weight:bold; }
+  .cell.serie { outline:2px solid ${K}; outline-offset:-2px; }
+  .rwin { font-size:10px; color:${GT}; width:84px; text-align:right; }
+  .dark { background:${DARK_PAGE}; color:${dk("text", "body")}; padding:24px; margin-top:12px;
+    border-radius:${T.raw("radius.container").value}px; }
+  .dark h3 { font-family:'Space Grotesk','Arial Black',sans-serif; color:${dk("text", "heading")};
+    margin:0 0 12px; font-size:14pt; letter-spacing:-0.02em; }
+  .dark .ramp .rlabel, .dark .rwin { color:${dk("text", "caption")}; }
+  .dark .cell.serie { outline-color:${dk("text", "body")}; }
+  .dark .btn { background:${dk("accent", "hover")}; color:${K}; }
+  .dark small { color:${dk("text", "footer")}; }
   footer { margin-top:48px; border-top:3px solid ${N}; padding-top:8px; font-size:11px; color:${GB}; font-style:italic; }
 </style></head><body>
 <h1>Sistema de Diseño FUCAI</h1>
@@ -115,8 +163,29 @@ Si un token cambia, esta página cambia. Regenerar: <code>npm run specimen</code
 <div class="grid">${paleta.map(swatch).join("\n")}</div>
 
 <h2>Rampas de visualización de datos</h2>
-${rampas.map(rampRow).join("\n")}
+<p>El recuadro marca los pasos que pueden llevar una <strong>serie</strong> sobre esta
+superficie: ≥ 3:1 contra el fondo, ≥ 1.25:1 contra el paso anterior, y nunca el negro.
+Los demás pasos son rellenos. Ver <code>02_identidad-visual/color.md</code>.</p>
+${rampas.map(([n, cells]) => rampRowTheme(n, cells, ventanas[n].claro)).join("\n")}
 <p class="verde-note">La rampa verde es exclusiva de territorio/naturaleza.</p>
+
+<h2>Modo oscuro (tema <code>03_tokens/temas/oscuro.json</code>)</h2>
+<p>Renderizado desde el archivo de tema, no desde valores escritos aquí: si
+<code>oscuro.json</code> cambia, este bloque cambia. <strong>Las rampas son las mismas</strong>
+—ningún hex nuevo—; lo que cambia es la ventana de serie, y cambia a favor:
+sobre negro hay más tonos utilizables que sobre blanco.</p>
+<div class="dark">
+  <h3>Título en oscuro — ${dk("text", "heading")}</h3>
+  <p style="margin:0 0 12px">Cuerpo sobre fondo ${DARK_PAGE} en ${dk("text", "body")}
+  (${ratio(dk("text", "body"), DARK_PAGE)}). El durazno es el acento sobre oscuro;
+  el naranja puro nunca va de texto pequeño aquí (${ratio(N, DARK_PAGE)}).</p>
+  <button class="btn">Conoce nuestro trabajo</button>
+  <p style="margin:16px 0 8px"><small>Rampas y su ventana de serie sobre negro:</small></p>
+  ${rampas.map(([n, cells]) => rampRowTheme(n, cells, ventanas[n].oscuro)).join("\n  ")}
+  <p style="margin:12px 0 0"><small>Verde: arranca en el paso 2 porque
+  ${hex("color.verde-oscuro")} queda en ${ratio(hex("color.verde-oscuro"), DARK_PAGE)} contra el negro.
+  Neutral: arranca en el paso 3 por la misma razón.</small></p>
+</div>
 
 <h2>Tipografía</h2>
 <h1 style="margin:0">Título H1 — Space Grotesk Bold ${pt("font.size.h1")} pt</h1>

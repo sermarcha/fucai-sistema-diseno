@@ -326,6 +326,96 @@ function checkWebCss() {
   return { issues, filesChecked, hexChecked };
 }
 
+/* ==== [B8] ventana de serie de las rampas, por tema (dataviz en oscuro) ==== */
+// Cierra el vacio «las rampas de visualizacion de datos no se re-especifican
+// para fondo negro» (analisis-de-vacios.md §3).
+//
+// El hallazgo, calculado: las rampas NO necesitan hexes distintos en oscuro. Lo
+// que cambia con la superficie es CUANTOS de sus siete pasos pueden llevar una
+// serie, y eso es justo lo que nunca estuvo escrito. Un paso sirve como serie si
+//
+//   (a) alcanza >= 3:1 contra la superficie de pagina de ese tema, y
+//   (b) se distingue del paso anterior de la ventana con >= 1.25:1.
+//
+// El umbral 1.25 no es arbitrario: separa exactamente las tres colas confusas de
+// la paleta (1.05 en naranja 6-7, 1.10 en verde 6-7, 1.23 en neutral 6-7) y deja
+// pasar todos los demas pares contiguos, cuyo minimo es 1.27.
+const SERIES_MIN_CONTRAST = 3.0;
+const SERIES_MIN_STEP = 1.25;
+const RAMP_LABELS = { naranja: "Naranja", verde: "Verde", neutral: "Neutral" };
+
+function rampHexes(name) {
+  return [1, 2, 3, 4, 5, 6, 7].map((i) => String(T.resolve(T.leaves["dataviz.ramp." + name + "." + i])));
+}
+// Ventana contigua de pasos utilizables como serie sobre una superficie dada.
+// El negro queda fuera por regla de marca («el negro nunca como serie»,
+// 02_identidad-visual/color.md), aunque su contraste sea inmejorable.
+function seriesWindow(hexes, surface) {
+  const black = String(T.resolve(T.leaves["color.negro"])).toUpperCase();
+  const eligible = (h) => h.toUpperCase() !== black && contrast(h, surface) >= SERIES_MIN_CONTRAST;
+  let start = -1;
+  for (let i = 0; i < hexes.length; i++) if (eligible(hexes[i])) { start = i; break; }
+  if (start < 0) return null;
+  let end = start;
+  while (end + 1 < hexes.length && eligible(hexes[end + 1]) &&
+         contrast(hexes[end], hexes[end + 1]) >= SERIES_MIN_STEP) end++;
+  return { start: start + 1, end: end + 1 }; // 1-indexado, como los tokens
+}
+const windowText = (w) => (w ? "pasos " + w.start + "–" + w.end : "ningún paso");
+
+// Superficie de página de cada tema (temas/*.json → surface.page).
+function themeSurfaces() {
+  const out = {};
+  for (const f of fs.readdirSync(THEME_DIR).filter((x) => x.endsWith(".json"))) {
+    const t = JSON.parse(fs.readFileSync(path.join(THEME_DIR, f), "utf8"));
+    const v = t.surface && t.surface.page && t.surface.page.$value;
+    if (v) out[f.replace(/\.json$/, "")] = String(v).toUpperCase();
+  }
+  return out;
+}
+
+function checkRampSeries() {
+  const issues = [];
+  const surfaces = themeSurfaces();
+  const computed = {}; // tema → rampa → texto
+  for (const [theme, surface] of Object.entries(surfaces)) {
+    computed[theme] = {};
+    for (const name of Object.keys(RAMP_LABELS)) {
+      const w = seriesWindow(rampHexes(name), surface);
+      computed[theme][name] = windowText(w);
+      if (!w) { issues.push("temas/" + theme + ": la rampa " + name + " no tiene ningún paso con ≥ 3:1 contra su superficie"); continue; }
+      // Reglas duras de dataviz, verificadas sobre la ventana resultante.
+      const black = String(T.resolve(T.leaves["color.negro"])).toUpperCase();
+      const palette = new Set(Object.keys(T.leaves).filter((x) => x.startsWith("color."))
+        .map((x) => String(T.resolve(T.leaves[x])).toUpperCase()));
+      const hexes = rampHexes(name).map((h) => h.toUpperCase());
+      for (let i = w.start - 1; i < w.end; i++) {
+        if (hexes[i] === black)
+          issues.push("temas/" + theme + ": la rampa " + name + " usa el negro como serie (paso " + (i + 1) + ")");
+        if (!palette.has(hexes[i]))
+          issues.push("temas/" + theme + ": la rampa " + name + " paso " + (i + 1) + " (" + hexes[i] + ") no es un primitivo de color.*");
+      }
+    }
+  }
+  // La tabla de color.md debe declarar exactamente lo calculado.
+  const rel = "02_identidad-visual/color.md";
+  const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const block = src.split("[B8] ventana de serie")[1] || "";
+  let rowsChecked = 0;
+  for (const [name, label] of Object.entries(RAMP_LABELS)) {
+    const row = block.split("\n").find((l) => l.trim().startsWith("| " + label + " "));
+    if (!row) { issues.push(rel + ": falta la fila de la rampa " + label + " en la tabla [B8]"); continue; }
+    for (const theme of ["claro", "oscuro"]) {
+      const want = computed[theme] && computed[theme][name];
+      if (!want) { issues.push(rel + ": no hay tema `" + theme + "` para comparar"); continue; }
+      rowsChecked++;
+      if (!row.includes(want))
+        issues.push(rel + ": rampa " + label + ", tema " + theme + ": el cálculo da «" + want + "» y la tabla no lo declara");
+    }
+  }
+  return { issues, rowsChecked, computed, surfaces };
+}
+
 /* ===== [B7] regla de cadena de la taxonomía: componente -> semantico -> primitivo = */
 // `03_tokens/taxonomia.md` fija tres reglas innegociables que hasta ahora solo
 // vivian en prosa. Son exactamente las que hacen que un alias como
@@ -559,7 +649,15 @@ function main() {
   if (rk.issues.length) rk.issues.forEach((i) => console.log("    \u2717 " + i));
   else console.log("    \u2713 ningún hex fuera de color.* y cada nivel referencia al que le toca");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues);
+  console.log("\n[B8] Ventana de serie de las rampas, por tema:");
+  const rr = checkRampSeries();
+  for (const [theme, byRamp] of Object.entries(rr.computed))
+    console.log("    " + theme.padEnd(18) + "(" + rr.surfaces[theme] + "): " +
+      Object.entries(byRamp).map(([n, t]) => n + " " + t).join(" \u00b7 "));
+  if (rr.issues.length) rr.issues.forEach((i) => console.log("    \u2717 " + i));
+  else console.log("    \u2713 lo declarado en color.md coincide con el cálculo (" + rr.rowsChecked + " celdas)");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -575,4 +673,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, emitBundle, GEN_TARGETS };

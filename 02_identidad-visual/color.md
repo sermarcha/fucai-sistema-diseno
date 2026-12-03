@@ -119,3 +119,63 @@ las consumen los generadores (p. ej. `scripts/generators/fucai_xlsx.py` →
 Reglas: los tonos claros nunca como serie principal; el negro nunca como serie; sin
 degradados en barras ni sectores. El verde es **exclusivo de territorio/naturaleza**,
 nunca sustituto del naranja.
+
+### Qué pasos sirven como serie, y en qué tema
+
+La rampa tiene siete pasos, pero **no los siete sirven para una serie**. Un paso
+puede llevar una serie solo si:
+
+1. alcanza **≥ 3:1** contra la **superficie de página del tema** (umbral WCAG 2.2
+   para componentes no textuales), y
+2. se distingue del paso anterior de la ventana con **≥ 1.25:1**, y
+3. no es el negro (regla de marca: el negro nunca es serie, por mucho contraste
+   que tenga).
+
+El umbral de 1.25 no es arbitrario. Medido sobre la paleta, los pares contiguos
+confusos son exactamente tres —naranja 6↔7 (1.05), verde 6↔7 (1.10) y neutral
+6↔7 (1.23)— y el mínimo de todos los demás pares es 1.27. Un umbral de 1.25
+separa unos de otros sin tocar ninguno más.
+
+<!-- [B8] ventana de serie calculada desde tokens.json y temas/*.json — la verifica build-skill.js -->
+
+| Rampa | Tema claro (superficie blanca) | Tema oscuro (superficie negra) |
+|-------|--------------------------------|--------------------------------|
+| Naranja — serie general | pasos 1–3 | pasos 1–6 |
+| Verde — solo territorio | pasos 1–3 | pasos 2–6 |
+| Neutral — ejes y etiquetas | pasos 2–3 | pasos 3–6 |
+
+`tienda-fucai` y `cobranding-naane` usan la paleta FUCAI por la decisión 2026-06,
+así que su ventana es la del tema claro.
+
+Los pasos **fuera de la ventana no desaparecen**: son rellenos y fondos, con texto
+oscuro encima. Lo que no pueden es ser la línea, la barra o el sector que
+representa una serie.
+
+### Modo oscuro: las rampas no cambian, cambia la ventana
+
+Esto cierra el vacío «las rampas de visualización de datos no se re-especifican
+para fondo negro» de `07_gobernanza/analisis-de-vacios.md` §3, y lo cierra con un
+resultado que conviene leer despacio:
+
+> **Las rampas no necesitan valores distintos en oscuro.** Los mismos veintiún
+> primitivos funcionan sobre negro. Lo que cambia con la superficie es **cuántos
+> pasos pueden llevar una serie**, y eso es lo que nunca estuvo escrito.
+
+Y cambia a favor: sobre negro hay **más** tonos utilizables que sobre blanco
+—seis contra tres en la rampa naranja— porque la paleta de FUCAI es cálida y
+clara, y una paleta clara rinde más contra un fondo oscuro que contra uno blanco.
+
+Tres consecuencias prácticas:
+
+- **En oscuro, la serie empieza por el paso 1 de la rampa naranja igual que en
+  claro.** No hay que invertir el orden ni aprenderse dos convenciones: el índice
+  1→7 sigue yendo de oscuro a claro en los dos temas.
+- **El paso 7 nunca es serie, en ningún tema.** Es la cola casi indistinguible de
+  su vecino (y, en la rampa neutral, literalmente la superficie de la página).
+- **En oscuro, el verde arranca en el paso 2.** `color.verde-oscuro` (#1B4032)
+  queda en 1.83:1 contra el negro: invisible. Sigue siendo válido como relleno en
+  piezas claras, no como serie en oscuro.
+
+Lo verifica `[B8]` en `scripts/build-skill.js`, que recalcula la ventana desde los
+tokens y los temas en cada build y falla si la tabla de arriba deja de coincidir.
+Si mañana se añade un tema con otra superficie, la ventana se calcula sola.
