@@ -33,20 +33,22 @@ Funcionales: texto secundario, bordes, separadores. Nunca como acento visual.
 
 ## Combinaciones autorizadas fondo/texto
 
+<!-- [GEN] contraste calculado desde tokens.json (WCAG 2.x) — lo verifica build-skill.js -->
+
 | Fondo | Texto | Contraste (calculado WCAG) | Uso |
 |-------|-------|-----------|-----|
-| Blanco | Negro | 21:1 | Cuerpo de texto |
-| Blanco | Naranja | 3.9:1 | **Solo H1/H2 — nunca cuerpo** |
-| Blanco | Verde | 6.4:1 | Títulos de secciones de territorio/ambiente |
-| Naranja | Blanco | 3.9:1 | **Solo encabezados grandes/portadas — nunca cuerpo** |
-| Naranja oscuro | Blanco | 5.4:1 | Hover/activo de acciones ✓ |
-| Verde | Blanco | 6.4:1 | Secciones de impacto ambiental, etiquetas |
-| Arena | Negro | 17.1:1 | Infografías, banners |
-| Arena | Gris texto | 10.3:1 | Texto secundario sobre banda arena (slogan) |
-| Arena | Verde | 5.2:1 | Badges sobre fondos cálidos |
-| Arena | Naranja | 3.2:1 | **Solo títulos grandes en negrita — nunca cuerpo/captions** |
-| Negro | Blanco | 21:1 | Alto contraste, pósters |
-| Arena claro | Gris texto | 11.4:1 | Filas alternas, cajas informativas |
+| Blanco (`color.blanco`) | Negro (`color.negro`) | 21:1 | Cuerpo de texto |
+| Blanco (`color.blanco`) | Naranja (`color.naranja`) | 3.9:1 | **Solo H1/H2 — nunca cuerpo** |
+| Blanco (`color.blanco`) | Verde (`color.verde`) | 6.4:1 | Títulos de secciones de territorio/ambiente |
+| Naranja (`color.naranja`) | Blanco (`color.blanco`) | 3.9:1 | **Solo encabezados grandes/portadas — nunca cuerpo** |
+| Naranja oscuro (`color.naranja-oscuro`) | Blanco (`color.blanco`) | 5.4:1 | Hover/activo de acciones ✓ |
+| Verde (`color.verde`) | Blanco (`color.blanco`) | 6.4:1 | Secciones de impacto ambiental, etiquetas |
+| Arena (`color.arena`) | Negro (`color.negro`) | 17.1:1 | Infografías, banners |
+| Arena (`color.arena`) | Gris texto (`color.gris-texto`) | 10.3:1 | Texto secundario sobre banda arena (slogan) |
+| Arena (`color.arena`) | Verde (`color.verde`) | 5.2:1 | Badges sobre fondos cálidos |
+| Arena (`color.arena`) | Naranja (`color.naranja`) | 3.2:1 | **Solo títulos grandes en negrita — nunca cuerpo/captions** |
+| Negro (`color.negro`) | Blanco (`color.blanco`) | 21:1 | Alto contraste, pósters |
+| Arena claro (`color.arena-claro`) | Gris texto (`color.gris-texto`) | 11.4:1 | Filas alternas, cajas informativas |
 
 **Disciplina de contraste:** naranja↔blanco es 3.9:1 y naranja↔arena 3.2:1 → pasan WCAG solo para texto grande en negrita. **Nunca** texto blanco tamaño cuerpo sobre naranja, ni naranja tamaño cuerpo sobre blanco o arena. Los tintes al 50 % (naranja claro `#F4A28A`, verde claro `#74B597`) son **superficies**: nunca color de texto ni de ícono; el hover de acciones es naranja oscuro `#C13A10`. Mínimos: 3:1 títulos, 4.5:1 cuerpo. Nunca solo color para transmitir info (añade ícono/forma). *(Cifras calculadas con la fórmula WCAG desde los tokens del sistema de diseño, 2026-08; sustituyen a las del Manual.)*
 

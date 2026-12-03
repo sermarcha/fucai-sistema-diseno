@@ -130,6 +130,10 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
     transition: background 150ms cubic-bezier(0.2,0,0,1); font-size:14px; }
   .btn:hover { background:${NO}; }
   .btn.sec { background:transparent; color:${N}; border:2px solid ${N}; }
+  /* Anillo de foco desde focus.ring.* — negro, no naranja: ver 06_accesibilidad/ */
+  :focus-visible { outline: ${T.raw("focus.ring.width").value}px ${T.raw("focus.ring.style")} ${hex("focus.ring.color")};
+    outline-offset: ${T.raw("focus.ring.offset").value}px; }
+  .dark :focus-visible { outline-color: ${dk("text", "onColor")}; }
   .btn.sec:hover { color:${NO}; border-color:${NO}; background:transparent; }
   .softbox { background:${hex("color.durazno")}; color:${K}; padding:12px; border-radius:4px; font-size:13px; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
@@ -196,6 +200,11 @@ impacto van en cifra</strong>: 8 comunidades, 5.000 consultas.</p>
 <p style="font-size:${pt("font.size.caption")}pt;color:${GT};font-style:italic">Caption ${pt("font.size.caption")} pt gris — pies de foto con contexto y crédito.</p>
 
 <h2>Acciones (hover = naranja oscuro, nunca durazno)</h2>
+<p>Pulsa <kbd>Tab</kbd> para ver el <strong>anillo de foco</strong>: ${T.raw("focus.ring.width").value} px
+${T.raw("focus.ring.style")} en ${hex("focus.ring.color")}, con ${T.raw("focus.ring.offset").value} px de separación.
+Es negro y no naranja porque el naranja desaparece sobre secciones naranjas (1:1) y verdes (1.6:1);
+el negro alcanza ≥ 3:1 contra las ocho superficies claras. Matriz completa en
+<code>06_accesibilidad/estandar-accesibilidad.md</code>.</p>
 <button class="btn">Conoce nuestro trabajo</button>
 <button class="btn sec">Súmate</button>
 <p class="softbox">Caja suave sobre durazno: siempre con texto oscuro (${ratio(hex("color.durazno"), K)}).

@@ -29,6 +29,10 @@
     "caption": { "$value": "#333333" },
     "footer":  { "$value": "#666666" }
   },
+  "focus": {
+    "$type": "color",
+    "ring": { "color": { "$value": "#000000" } }
+  },
   "component": {
     "$type": "color",
     "docx": { "coverBand": { "$value": "#EDE8D3" }, "tableHeaderBg": { "$value": "#E94513" } },

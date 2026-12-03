@@ -55,6 +55,70 @@ siempre etiqueta, ícono o forma (aplica a datos, formularios y estados de UI).
 - Todo lo accionable con mouse debe serlo con teclado; orden de tabulación lógico.
 - Objetivos táctiles cómodos; no depender del *hover* para información esencial.
 
+### El anillo de foco
+
+Cuatro tokens, en `03_tokens/tokens.json` (grupo `focus`):
+
+<!-- [GEN] derivado de tokens.json (focus.ring.*) -->
+
+| Token | Valor | Qué fija |
+|-------|-------|----------|
+| `focus.ring.color` | #000000 | Color del anillo sobre cualquier superficie que no sea el lienzo oscuro |
+| `focus.ring.width` | 2 px | Grosor |
+| `focus.ring.offset` | 2 px | Separación entre el elemento y el anillo |
+| `focus.ring.style` | solid | Trazo continuo |
+
+**La regla, en una frase:** el anillo es **negro** sobre cualquier superficie que
+no sea el lienzo oscuro, y **blanco** sobre el lienzo oscuro. Una banda arena
+dentro de una página oscura sigue siendo una superficie clara y lleva el anillo
+negro. El color de cada tema vive en `03_tokens/temas/*.json`.
+
+#### Por qué el anillo no es naranja
+
+Es la pregunta obvia, porque el naranja es el acento del sistema y es lo que el
+sitio usaba. **La verificación no puede mirar solo el lienzo de la página:** el
+anillo aparece sobre cualquier superficie y junto a cualquier relleno. Calculada
+la matriz completa, el naranja falla donde más se nota.
+
+<!-- [B10] matriz de foco calculada desde tokens.json — la verifica build-skill.js -->
+
+| Fondo sobre el que aparece el anillo | Anillo **negro** | Anillo **blanco** |
+|---|---|---|
+| Blanco (lienzo claro) | 21:1 ✓ | 1:1 ✕ |
+| Arena (banda o sección) | 17.1:1 ✓ | 1.2:1 ✕ |
+| Arena claro (caja) | 18.9:1 ✓ | 1.1:1 ✕ |
+| Durazno (caja suave) | 10.4:1 ✓ | 2:1 ✕ |
+| Naranja (botón o sección) | 5.3:1 ✓ | 3.9:1 ✓ |
+| Naranja oscuro (hover) | 3.9:1 ✓ | 5.4:1 ✓ |
+| Verde (sección de territorio) | 3.3:1 ✓ | 6.4:1 ✓ |
+| Verde claro (badge) | 8.8:1 ✓ | 2.4:1 ✕ |
+| Negro (lienzo oscuro) | 1:1 ✕ | 21:1 ✓ |
+
+El **negro es el único color de la paleta que alcanza ≥ 3:1 contra las ocho
+superficies claras y rellenos de marca**. Para comparar, el naranja `#E94513` da
+3.94 sobre blanco y 3.21 sobre arena —pasa— pero **1.00 sobre una sección naranja,
+1.62 sobre una verde y 1.95 dentro de una caja durazno**: ahí el anillo
+sencillamente no existe, y son tres de los lugares donde más se navega con
+teclado. Era un defecto real del sitio, no una preferencia estética.
+
+`scripts/build-skill.js` (`[B10]`) recalcula esta matriz en cada build, verifica
+que el anillo de cada tema alcance el umbral contra el lienzo de su tema, y falla
+si la tabla deja de coincidir con el cálculo.
+
+#### Implementación
+
+Se usa `outline`, **no `box-shadow`**: en el modo de alto contraste de Windows el
+`box-shadow` se descarta y el foco desaparece justo para quien más lo necesita. El
+`offset` tampoco es decorativo: sin él, el anillo se pega al relleno del botón y
+se pierde el límite entre uno y otro.
+
+El anillo **no lleva transición**, así que no se le añade una media query de
+`prefers-reduced-motion`: no habría nada que reducir. (El sitio sí tiene una regla
+global de `prefers-reduced-motion`, por las animaciones de hero e imágenes.)
+
+Ver el bloque 11 de `04_componentes/web/squarespace/fucai-custom.css`, que toma
+los cuatro valores de las variables generadas desde los tokens.
+
 ## Lectores de pantalla y ARIA (web/AppSheet)
 
 - Texto **alternativo** descriptivo en imágenes informativas; decorativas con alt

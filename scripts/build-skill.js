@@ -82,7 +82,7 @@ const GEN_TARGETS = [
   "06_accesibilidad/estandar-accesibilidad.md",
 ];
 const GEN_RE = /\[GEN\][^\n]*tokens\.json/;
-const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|dataviz|radius|elevation|motion)\.[A-Za-z0-9_.\-]+)`/g;
+const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|dataviz|radius|elevation|motion|focus)\.[A-Za-z0-9_.\-]+)`/g;
 
 function checkGenTables() {
   const issues = [];
@@ -143,7 +143,12 @@ const fmtRatio = (r) => String(Math.round(r * 10) / 10) + ":1"; // 21:1, 3.9:1�
 
 // Verifica las tablas marcadas "[GEN] contraste calculado desde tokens.json":
 // cada fila con exactamente dos tokens `color.*` debe declarar la razón calculada.
-const CONTRAST_TARGETS = ["GUIA-RAPIDA.md", "02_identidad-visual/color.md", "06_accesibilidad/estandar-accesibilidad.md"];
+// DESIGN.md y el espejo del skill publican sus propias tablas de contraste y
+// hasta ahora NADIE las verificaba, pese a que DESIGN.md viaja dentro del paquete
+// que se sube a claude.ai: si derivaban, el agente leía cifras falsas.
+const CONTRAST_TARGETS = ["GUIA-RAPIDA.md", "02_identidad-visual/color.md",
+  "06_accesibilidad/estandar-accesibilidad.md", "DESIGN.md",
+  "skill/fucai-branding/references/color-system.md"];
 const CONTRAST_RE = /\[GEN\]\s*contraste calculado desde tokens\.json/;
 function checkContrastTables() {
   const issues = [];
@@ -245,7 +250,7 @@ const MIN_ROLE_PX = 12;
 const TOP_LEVEL_GROUPS = [
   // nivel 1/2 — categorías de valor
   "color", "surface", "brand", "accent", "text", "font", "space", "layout",
-  "dataviz", "radius", "elevation", "motion",
+  "dataviz", "radius", "elevation", "motion", "focus",
   // nivel 3 — contratos de plataforma (lista cerrada)
   "docx", "pptx", "appsheet", "email",
 ];
@@ -305,8 +310,73 @@ function checkScaleAndScope() {
   return { issues, rolesChecked, leavesChecked };
 }
 
-/* ========= [B4] CSS/HTML de Squarespace: solo hex de la paleta ============ */
+/* ===== [B4] CSS/HTML de Squarespace: hex de la paleta Y medidas de token === */
+// [B4] vigilaba solo los hex. Con medidas nuevas en ese archivo eso ya no basta:
+// un `outline: 2px` escrito a mano es tan deriva como un `#E94513` escrito a mano.
+// La salida es la que pedia el plan: un bloque `:root` de custom properties
+// GENERADO desde los tokens, y regiones marcadas donde no se admite ningun valor
+// literal. Tres comprobaciones:
+//
+//   1. Ningun hex fuera de la paleta (lo de siempre).
+//   2. El bloque entre [TOKENS:ROOT] coincide EXACTAMENTE con lo que emite el
+//      build. Si alguien lo edita a mano, el CI lo ve.
+//   3. Dentro de una region [TOKENS] no puede haber ni un hex ni una medida
+//      literal: todo pasa por var(--fucai-*). Las regiones se marcan a medida
+//      que cada bloque del CSS se migra, asi que la regla crece sin obligar a
+//      reescribir de golpe un archivo que ya esta en produccion.
 const WEB_IMPL_DIR = path.join(ROOT, "04_componentes", "web", "squarespace");
+const WEB_CSS = path.join(WEB_IMPL_DIR, "fucai-custom.css");
+const ROOT_OPEN = "/* [TOKENS:ROOT] */", ROOT_CLOSE = "/* [/TOKENS:ROOT] */";
+const TOK_OPEN = "/* [TOKENS] */", TOK_CLOSE = "/* [/TOKENS] */";
+
+// Grupos de PANTALLA: son los unicos que tiene sentido pegar en una hoja de
+// estilos. Las escalas en pt se quedan fuera a proposito — ver [B9] y la nota de
+// 02_identidad-visual/espaciado-y-layout.md sobre 1 pt = 1,333 px.
+const WEB_VAR_GROUPS = [
+  ["color.", (k) => "color-" + k.split(".")[1]],
+  ["radius.", (k) => "radius-" + k.split(".")[1]],
+  ["elevation.", (k) => "elevation-" + k.split(".")[1]],
+  ["motion.", (k) => k.replace("motion.", "").replace(".", "-")],
+  ["font.family.", (k) => "font-" + k.split(".")[2]],
+  ["font.size.web.", (k) => "font-size-" + k.split(".")[3]],
+  ["font.lineHeight.web.", (k) => "line-height-" + k.split(".")[3]],
+  ["space.web.", (k) => "space-web-" + k.split(".")[2]],
+  ["focus.ring.", (k) => "focus-ring-" + k.split(".")[2]],
+  ["layout.breakpoint.", (k) => "breakpoint-" + k.split(".")[2]],
+];
+function squarespaceRootBlock() {
+  const lines = [ROOT_OPEN, ":root {"];
+  for (const [prefix, name] of WEB_VAR_GROUPS)
+    for (const k of Object.keys(T.flat).filter((x) => x.startsWith(prefix)))
+      lines.push("  --fucai-" + name(k) + ": " + css(T.flat[k]) + ";");
+  lines.push("}", ROOT_CLOSE);
+  return lines.join("\n");
+}
+// Reescribe la region generada dentro del CSS de Squarespace (solo con --write).
+function writeSquarespaceRoot() {
+  if (!fs.existsSync(WEB_CSS)) return false;
+  const src = fs.readFileSync(WEB_CSS, "utf8");
+  const i = src.indexOf(ROOT_OPEN), j = src.indexOf(ROOT_CLOSE);
+  if (i < 0 || j < 0) return false;
+  const out = src.slice(0, i) + squarespaceRootBlock() + src.slice(j + ROOT_CLOSE.length);
+  if (out !== src) fs.writeFileSync(WEB_CSS, out);
+  return true;
+}
+// Regiones [TOKENS] (sin contar la generada) donde no se admiten literales.
+function tokenRegions(src) {
+  const out = [];
+  let from = 0;
+  for (;;) {
+    const i = src.indexOf(TOK_OPEN, from);
+    if (i < 0) break;
+    const j = src.indexOf(TOK_CLOSE, i);
+    if (j < 0) break;
+    out.push(src.slice(i + TOK_OPEN.length, j));
+    from = j + TOK_CLOSE.length;
+  }
+  return out;
+}
+
 function checkWebCss() {
   const issues = [];
   let filesChecked = 0, hexChecked = 0;
@@ -323,7 +393,95 @@ function checkWebCss() {
       if (!palette.has("#" + hex)) issues.push("web/squarespace/" + f + ": #" + hex + " no es un primitivo de color.* (deriva del CSS frente a los tokens)");
     }
   }
-  return { issues, filesChecked, hexChecked };
+  // 2) el bloque :root generado no se edita a mano
+  let regionsChecked = 0;
+  if (fs.existsSync(WEB_CSS)) {
+    const src = fs.readFileSync(WEB_CSS, "utf8");
+    const i = src.indexOf(ROOT_OPEN), j = src.indexOf(ROOT_CLOSE);
+    if (i < 0 || j < 0) issues.push("web/squarespace/fucai-custom.css: falta el bloque generado " + ROOT_OPEN);
+    else if (src.slice(i, j + ROOT_CLOSE.length) !== squarespaceRootBlock())
+      issues.push("web/squarespace/fucai-custom.css: el bloque :root generado no coincide con los tokens — regenéralo con `npm run build`");
+    // 3) dentro de una región [TOKENS] todo valor sale de una variable
+    for (const region of tokenRegions(src)) {
+      regionsChecked++;
+      for (const m of region.matchAll(/#[0-9a-fA-F]{3,8}\b/g))
+        issues.push("web/squarespace/fucai-custom.css: " + m[0] + " literal dentro de una región [TOKENS]; usa var(--fucai-…)");
+      // medidas literales: 2px, 1.5rem, 250ms… (0 sin unidad sí se admite)
+      for (const m of region.matchAll(/(?<![\w(.-])\d+(?:\.\d+)?(px|rem|em|ms|s)\b/g))
+        issues.push("web/squarespace/fucai-custom.css: medida literal `" + m[0] + "` dentro de una región [TOKENS]; usa var(--fucai-…)");
+    }
+  }
+  return { issues, filesChecked, hexChecked, regionsChecked };
+}
+
+/* ========== [B10] matriz de contraste del anillo de foco =================== */
+// WCAG 2.2 pide foco visible con >= 3:1 contra el fondo. La trampa es creer que
+// "el fondo" es la pagina: el anillo aparece sobre CUALQUIER superficie y junto a
+// CUALQUIER relleno, y el acento naranja del sistema se vuelve invisible sobre
+// una seccion naranja (1.00:1) o verde (1.62:1). Por eso esto no mira
+// `surface.page`: calcula la matriz completa.
+//
+// Regla que verifica, y que es la que esta escrita en el estandar: el anillo es
+// NEGRO sobre cualquier superficie que no sea el lienzo oscuro, y BLANCO sobre
+// el lienzo oscuro. Una superficie clara dentro de una pagina oscura (una banda
+// arena) sigue siendo una superficie clara y lleva el anillo negro.
+const FOCUS_BACKGROUNDS = [
+  ["Blanco (lienzo claro)", "color.blanco"],
+  ["Arena (banda o sección)", "color.arena"],
+  ["Arena claro (caja)", "color.arena-claro"],
+  ["Durazno (caja suave)", "color.durazno"],
+  ["Naranja (botón o sección)", "color.naranja"],
+  ["Naranja oscuro (hover)", "color.naranja-oscuro"],
+  ["Verde (sección de territorio)", "color.verde"],
+  ["Verde claro (badge)", "color.verde-claro"],
+];
+const FOCUS_MIN = 3.0;
+
+function checkFocusRing() {
+  const issues = [];
+  let pairsChecked = 0;
+  const ring = String(T.resolve(T.leaves["focus.ring.color"]));
+  const dark = String(T.resolve(T.leaves["color.negro"]));
+
+  // 1) el anillo base contra las ocho superficies claras y rellenos de marca
+  for (const [label, tok] of FOCUS_BACKGROUNDS) {
+    pairsChecked++;
+    const c = contrast(ring, T.resolve(T.leaves[tok]));
+    if (c < FOCUS_MIN)
+      issues.push("focus.ring.color (" + ring + ") sobre " + label + ": " + fmtRatio(c) +
+        " — por debajo de " + FOCUS_MIN + ":1 que exige WCAG 2.2 para el foco");
+  }
+
+  // 2) el anillo de cada tema contra el lienzo de ese tema
+  for (const [theme, surface] of Object.entries(themeSurfaces())) {
+    const f = path.join(THEME_DIR, theme + ".json");
+    const t = JSON.parse(fs.readFileSync(f, "utf8"));
+    const tr = t.focus && t.focus.ring && t.focus.ring.color && t.focus.ring.color.$value;
+    if (!tr) { issues.push("temas/" + theme + ".json: falta focus.ring.color"); continue; }
+    pairsChecked++;
+    const c = contrast(String(tr), surface);
+    if (c < FOCUS_MIN)
+      issues.push("temas/" + theme + ".json: el anillo " + tr + " sobre su lienzo " + surface +
+        " da " + fmtRatio(c) + ", por debajo de " + FOCUS_MIN + ":1");
+  }
+
+  // 3) la matriz publicada en el estándar debe coincidir con el cálculo
+  const rel = "06_accesibilidad/estandar-accesibilidad.md";
+  const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const block = src.split("[B10] matriz de foco")[1] || "";
+  if (!block) issues.push(rel + ": falta la matriz [B10] del anillo de foco");
+  else for (const [label, tok] of FOCUS_BACKGROUNDS) {
+    const row = block.split("\n").find((l) => l.trim().startsWith("| " + label.split(" (")[0] + " "));
+    if (!row) { issues.push(rel + ": falta la fila «" + label.split(" (")[0] + "» en la matriz de foco"); continue; }
+    const bg = T.resolve(T.leaves[tok]);
+    for (const [name, c] of [["negro", contrast(dark, bg)], ["blanco", contrast(String(T.resolve(T.leaves["color.blanco"])), bg)]]) {
+      pairsChecked++;
+      if (!row.includes(fmtRatio(c)))
+        issues.push(rel + ": fila «" + label.split(" (")[0] + "», anillo " + name + ": el cálculo da " +
+          fmtRatio(c) + " y la fila no lo declara");
+    }
+  }
+  return { issues, pairsChecked, ring };
 }
 
 /* ====== [B9] alcance de pantalla: la impresion no consume grupos de UI ===== */
@@ -662,7 +820,8 @@ function main() {
 
   console.log("\n[B4] Implementación web (Squarespace) vs paleta:");
   const rw = checkWebCss();
-  console.log("    archivos: " + rw.filesChecked + " | hex verificados: " + rw.hexChecked);
+  console.log("    archivos: " + rw.filesChecked + " | hex verificados: " + rw.hexChecked +
+    " | regiones [TOKENS] sin literales: " + (rw.regionsChecked || 0));
   if (rw.issues.length) rw.issues.forEach((i) => console.log("    ✗ " + i));
   else console.log("    ✓ todos los hex del CSS/HTML pertenecen a la paleta");
 
@@ -693,7 +852,14 @@ function main() {
   if (rp.issues.length) rp.issues.forEach((i) => console.log("    \u2717 " + i));
   else console.log("    \u2713 docx, pptx y xlsx siguen planos");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues, rp.issues);
+  console.log("\n[B10] Anillo de foco contra todas las superficies y rellenos:");
+  const rf = checkFocusRing();
+  console.log("    anillo base: " + rf.ring + " | pares verificados: " + rf.pairsChecked +
+    " (umbral " + FOCUS_MIN + ":1, WCAG 2.2)");
+  if (rf.issues.length) rf.issues.forEach((i) => console.log("    \u2717 " + i));
+  else console.log("    \u2713 el anillo alcanza el umbral en toda superficie donde se usa");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues, rp.issues, rf.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -701,6 +867,8 @@ function main() {
   } else if (WRITE) {
     const files = emitBundle();
     console.log("\n[A] dist/skill/ emitido:", files.join(", "));
+    if (writeSquarespaceRoot())
+      console.log("[A] bloque :root regenerado en 04_componentes/web/squarespace/fucai-custom.css");
   } else {
     console.log("\n(usa --write para emitir dist/skill/ · --package para empaquetar el skill)");
   }
@@ -709,4 +877,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, checkScreenScope, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, checkScreenScope, checkFocusRing, squarespaceRootBlock, writeSquarespaceRoot, emitBundle, GEN_TARGETS };

@@ -206,19 +206,22 @@ los neutros).
 
 ### Combinaciones autorizadas fondo/texto
 
+<!-- [GEN] contraste calculado desde tokens.json (WCAG 2.x) — lo verifica build-skill.js -->
+
 | Fondo | Texto | Contraste (calculado WCAG) | Uso |
 |-------|-------|-----------|-----|
-| Blanco | Negro | 21:1 | Cuerpo |
-| Arena | Negro | 17.1:1 | Infografías, banners |
-| Arena claro | Gris texto | 11.4:1 | Filas alternas, cajas |
-| Arena | Gris texto | 10.3:1 | Texto secundario sobre banda arena (p. ej. slogan) |
-| Blanco | Verde | 6.4:1 | Títulos de secciones de territorio |
-| Verde | Blanco | 6.4:1 | Secciones de impacto ambiental |
-| Naranja oscuro | Blanco | 5.4:1 | Hover/activo de acciones |
-| Blanco | Naranja | 3.9:1 | **Solo** H1/H2 grandes — nunca cuerpo |
-| Naranja | Blanco | 3.9:1 | **Solo** títulos grandes / portadas — nunca cuerpo |
-| Arena | Naranja | 3.2:1 | **Solo** títulos grandes en negrita — nunca cuerpo/captions |
-| Blanco | Durazno o Verde claro | 2:1 · 2.4:1 | ✕ NUNCA como texto o ícono: son solo fondos |
+| Blanco (`color.blanco`) | Negro (`color.negro`) | 21:1 | Cuerpo |
+| Arena (`color.arena`) | Negro (`color.negro`) | 17.1:1 | Infografías, banners |
+| Arena claro (`color.arena-claro`) | Gris texto (`color.gris-texto`) | 11.4:1 | Filas alternas, cajas |
+| Arena (`color.arena`) | Gris texto (`color.gris-texto`) | 10.3:1 | Texto secundario sobre banda arena (p. ej. slogan) |
+| Blanco (`color.blanco`) | Verde (`color.verde`) | 6.4:1 | Títulos de secciones de territorio |
+| Verde (`color.verde`) | Blanco (`color.blanco`) | 6.4:1 | Secciones de impacto ambiental |
+| Naranja oscuro (`color.naranja-oscuro`) | Blanco (`color.blanco`) | 5.4:1 | Hover/activo de acciones |
+| Blanco (`color.blanco`) | Naranja (`color.naranja`) | 3.9:1 | **Solo** H1/H2 grandes — nunca cuerpo |
+| Naranja (`color.naranja`) | Blanco (`color.blanco`) | 3.9:1 | **Solo** títulos grandes / portadas — nunca cuerpo |
+| Arena (`color.arena`) | Naranja (`color.naranja`) | 3.2:1 | **Solo** títulos grandes en negrita — nunca cuerpo/captions |
+| Blanco (`color.blanco`) | Durazno (`color.durazno`) | 2:1 | ✕ NUNCA como texto o ícono: es solo fondo |
+| Blanco (`color.blanco`) | Verde claro (`color.verde-claro`) | 2.4:1 | ✕ NUNCA como texto o ícono: es solo fondo |
 
 ### Reglas duras de superficie
 

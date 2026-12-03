@@ -14,8 +14,9 @@
 
 - Normal · hover/activo (**naranja oscuro `accent.hover`** — el fondo del primario
   y el texto/borde del secundario y del enlace pasan a naranja oscuro; **nunca**
-  durazno, que a 2:1 sobre blanco es ilegible) · foco (anillo visible, contraste
-  ≥ 3:1) · deshabilitado (gris de soporte).
+  durazno, que a 2:1 sobre blanco es ilegible) · foco (anillo `focus.ring.*`:
+  **negro**, 2 px, offset 2 px — nunca naranja, que sobre un botón naranja queda
+  en 1:1) · deshabilitado (gris de soporte).
 - `accent.soft` (durazno) solo puede aparecer como **fondo suave** de una llamada
   con texto oscuro; jamás como color del texto o del ícono del botón.
 
@@ -37,6 +38,8 @@
 `brand.primary`, `text.onColor`, `accent.hover` (hover/activo), `radius.element`
 (4 px, alias de `radius.sm`), `font.size.web.body` (16 px) y
 `font.lineHeight.web.body`, `space.web.*` para el relleno, y
-`motion.duration.fast` + `motion.easing.standard` (transición de hover/foco).
+`focus.ring.color` · `.width` · `.offset` · `.style` (anillo de foco), y
+`motion.duration.fast` + `motion.easing.standard` (transición de hover; el anillo
+no lleva transición).
 Detalle en `02_identidad-visual/forma-y-profundidad.md`, `tipografia.md`,
 `espaciado-y-layout.md` y `movimiento.md`.
