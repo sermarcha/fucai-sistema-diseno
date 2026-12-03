@@ -50,9 +50,29 @@ El detalle vive en el sistema (`README.md`); los valores mandan desde
 
 ## Tipografía y espacio
 
-Títulos **Space Grotesk Bold** (portada 28 pt · H1 22 · H2 16 · H3 13); cuerpo
-**Calibri 11 pt** (interlineado 1.3); captions 9 pt gris. Escala de espaciado
-4·8·12·16·24·32·48 pt; márgenes 2.5 cm (A4) / 1 in (Carta).
+Títulos **Space Grotesk Bold**; cuerpo **Calibri**. Escala de espaciado
+4·8·12·16·24·32·48; márgenes 2.5 cm (A4) / 1 in (Carta).
+
+**Dos escalas según el destino, y no se mezclan** (1 pt = 1,333 px):
+
+| | Impresión (Word, PPT) | Pantalla (web, AppSheet) |
+|---|---|---|
+| Títulos | portada 28 · H1 22 · H2 16 · H3 13 **pt** | hero 49 · H1 39 · H2 31 · H3 25 · H4 20 · H5 16 · H6 13 **px** |
+| Cuerpo | 11 pt, interlineado 1.3 | 16 px, interlineado 1.5 |
+| Caption | 9 pt gris | 13 px gris |
+| Espaciado | en **pt** | en **px** |
+
+En pantalla, **nada por debajo de 12 px**.
+
+## Pantalla en cinco líneas
+
+- **Anillo de foco: negro**, 2 px, 2 px de separación, con `outline`. No naranja:
+  sobre una sección naranja el naranja desaparece (1:1).
+- **Radios:** 4 px en botones, campos y tarjetas. Nunca pastilla completa.
+- **Sombras:** por defecto ninguna. Si hace falta, una sola, gris, nunca de color.
+- **Un breakpoint:** bajo 640 px, todo a una columna.
+- **Series de datos:** sobre claro, pasos 1–3 de la rampa; sobre oscuro, hasta el
+  6. El paso 7 nunca es serie; el negro tampoco.
 
 ## Voz (junto al fuego, no desde un podio)
 

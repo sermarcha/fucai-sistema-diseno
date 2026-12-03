@@ -41,5 +41,16 @@ jobs:
       - name: Paridad entre lib/tokens.js y lib/tokens.py
         run: npm run tokens:parity
 
+      - name: Nada generado quedó sin commitear
+        run: |
+          node scripts/build-skill.js --write
+          git diff --exit-code
+
+      - name: Specimen (humo)
+        run: npm run specimen
+
+      - name: QA de la plantilla .docx
+        run: npm run qa:docx -- skill/fucai-branding/assets/templates/FUCAI_Informe_Base.docx
+
       - name: Empaquetar skill (humo)
         run: node scripts/build-skill.js --package

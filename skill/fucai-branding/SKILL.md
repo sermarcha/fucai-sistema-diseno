@@ -6,7 +6,7 @@ description: "Apply FUCAI institutional branding (design philosophy, colors, typ
 # FUCAI Institutional Branding
 
 Single source of truth for everything produced for **Fundación Caminos de Identidad (FUCAI)**, aligned to *Manual de Identidad Visual v1.1 (abril 2026)*.
-**Version 3.2** (modular: lean overview + `references/` + executable `scripts/`; web y AppSheet como referencias propias; sincronizado 2026-08 con el sistema de diseño: reglas de redes/carrusel 2026-07, prohibición de IA para personas, contrastes calculados, hover naranja oscuro).
+**Version 3.3** (modular: lean overview + `references/` + executable `scripts/`; web y AppSheet como referencias propias; sincronizado 2026-12 con el sistema de diseño v1.9.0: escala tipográfica de pantalla derivada por fórmula con H1–H6 y paso display, espaciado de pantalla en px, radios nombrados por su uso, anillo de foco negro verificado contra todas las superficies, y ventana de serie de las rampas en modo claro y oscuro).
 
 > Firma: *Nuestro centro es la periferia* · www.fucaicolombia.org · comunicaciones@fucaicolombia.org · NIT 800.173.574-1
 
@@ -58,7 +58,24 @@ Pilares (uno por sección, en cursiva): *Nuestro camino es la identidad · Nuest
 Naranja `#E94513` · Arena `#EDE8D3` · Verde `#2D6A4F` (solo territorio) · Blanco `#FFFFFF` · Negro `#000000`. Tintes (solo fondos, texto oscuro encima): naranja claro `#F4A28A`, arena claro `#F6F3E9`, verde claro `#74B597`. Hover de acciones: naranja oscuro `#C13A10` (5.4:1 con blanco). Grises de soporte (no marca): `#333333 #666666 #CCCCCC`. Contraste: naranja↔blanco 3.9:1 solo para títulos grandes, nunca cuerpo.
 
 ## Tipografía exprés (detalle en `references/typography-layout.md`)
-Títulos **Space Grotesk Bold**; cuerpo **Calibri** (Carlito en Canva, Roboto en AppSheet). Escala de espaciado: 4·8·12·16·24·32·48 pt. Un elemento focal por página; márgenes 2.5 cm / 1 in.
+Títulos **Space Grotesk Bold**; cuerpo **Calibri** (Carlito en Canva, Roboto en AppSheet). Un elemento focal por página; márgenes 2.5 cm / 1 in.
+
+**Dos escalas, según el destino.** No se mezclan.
+
+| | Impresión (Word, PPT, Excel) | Pantalla (web, AppSheet) |
+|---|---|---|
+| Tipografía | 28 / 22 / 16 / 13 / 11 / 9 / 8 **pt** | 49 / 39 / 31 / 25 / 20 / 16 / 13 **px** (display → H6; cuerpo 16) |
+| Espaciado | 4·8·12·16·24·32·48 **pt** | 4·8·12·16·24·32·48 **px** |
+| Interlineado | 1.15 mínimo · 1.3 recomendado | 1.5 bajo 20 px · 1.4 de 20 a 31 · 1.25 desde 32 |
+
+La escala de pantalla **se deriva**: `px = redondeo(16 × 1,25^paso)`, al entero más cercano. Suelo del sistema: **12 px**, ningún rol baja de ahí. Cuidado con mezclarlas: 1 pt = 1,333 px, así que usar el valor en pt dentro de una hoja de estilos deja el espaciado un 33 % corto.
+
+## Pantalla exprés (detalle en `references/web.md`)
+- **Anillo de foco: negro**, 2 px sólidos con 2 px de separación, con `outline` y nunca `box-shadow`. No es naranja porque el naranja desaparece sobre una sección naranja (1:1) o verde (1,6:1); el negro alcanza ≥ 3:1 contra las ocho superficies claras. Sobre lienzo oscuro, blanco.
+- **Radios por uso:** `radius.element` (botones, campos) y `radius.container` (tarjetas, cajas), los dos 4 px. Nunca pastilla completa.
+- **Profundidad:** por defecto sin sombra. Una sola elevación sutil, en gris, nunca de color.
+- **Un solo breakpoint propio:** por debajo de 640 px, todo a una columna.
+- **Series de datos:** sobre fondo claro, los pasos 1–3 de la rampa; sobre fondo oscuro, hasta el 6. El paso 7 nunca es serie. El negro nunca es serie.
 
 ## Logo
 `assets/logo_naranja.png` (fondos claros) · `assets/logo_blanco.png` (fondos oscuros/color). Unidad indivisible, proporción 2:1, escalar proporcionalmente. Encabezado ≈4 cm. Nunca deformar, rotar, recolorear (solo naranja o blanco) ni añadir efectos. Espacio de respeto = altura de la "F".

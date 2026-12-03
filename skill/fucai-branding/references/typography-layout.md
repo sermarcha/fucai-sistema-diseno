@@ -37,6 +37,37 @@ Carlito es sustituto métrico idéntico de Calibri (Canva o donde no haya Calibr
 | Citas | Calibri Italic | 16–18 pt | Negro o blanco según fondo |
 | Footer | Calibri | 8–10 pt | Gris, en barra arena |
 
+## Escala — Pantalla (web), generada por fórmula
+
+No se escribe a mano: `tamaño_px = redondeo(16 × 1,25^paso)`, al entero más
+cercano con la mitad hacia arriba; el rem es el px entre 16. Es **otra escala**
+que la de Word/PDF y no la sustituye: la de impresión va en pt y no cambia.
+
+| Rol | Paso | px | rem | Interlineado |
+|-----|------|----|-----|--------------|
+| Display (hero) | +5 | 49 | 3.0625 | 1.25 |
+| H1 | +4 | 39 | 2.4375 | 1.25 |
+| H2 | +3 | 31 | 1.9375 | 1.4 |
+| H3 | +2 | 25 | 1.5625 | 1.4 |
+| H4 | +1 | 20 | 1.25 | 1.4 |
+| H5 | 0 | 16 | 1 | 1.5 |
+| H6 (etiqueta en mayúscula) | −1 | 13 | 0.8125 | 1.5 |
+| Cuerpo | 0 | 16 | 1 | 1.5 |
+| Caption / Footer | −1 | 13 | 0.8125 | 1.5 |
+
+Suelo del sistema: **12 px**; ningún rol baja de ahí. Interlineado por tramos:
+menos de 20 px → 1.5 · de 20 a 31 px → 1.4 · 32 px o más → 1.25.
+
+## Espaciado: dos escalas, un ritmo
+
+| Contexto | Escala | Unidad |
+|----------|--------|--------|
+| Word, PowerPoint, Excel, impresión | 4 · 8 · 12 · 16 · 24 · 32 · 48 | **pt** |
+| Web y AppSheet | 4 · 8 · 12 · 16 · 24 · 32 · 48 | **px** |
+
+Mismos números, distinta unidad, y **no son intercambiables**: 1 pt = 1,333 px.
+Usar el valor en pt dentro de una hoja de estilos deja el espaciado un 33 % corto.
+
 ## Reglas tipográficas
 1. Space Grotesk **solo** títulos/encabezados — nunca cuerpo, tablas, captions ni footers.
 2. Máx. dos fuentes por documento.

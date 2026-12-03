@@ -69,13 +69,32 @@ activo, y **verifica** la sincronía del sistema (lo mismo corre el CI en cada P
 npm install            # generadores Node (docx, pptx)
 pip install -r requirements.txt   # generadores Python (xlsx)
 
-npm run build:skill    # verifica: tablas [GEN], contraste WCAG calculado,
-                       # temas vs tokens y hex del CSS de Squarespace
-npm run build          # además emite dist/skill/ (tokens resueltos, CSS, constantes)
+npm run tokens:check   # JSON válido + compatibilidad hacia atrás (check-compat)
+npm run build:skill    # las nueve verificaciones del compilador (ver abajo)
+npm run tokens:parity  # lib/tokens.js y lib/tokens.py resuelven lo mismo
+npm run build          # además emite dist/skill/ y regenera el :root del CSS de Squarespace
 npm run package:skill  # ensambla el paquete del skill subible a claude.ai
-npm run specimen       # genera dist/specimen.html (muestrario visual desde tokens)
+npm run specimen       # genera dist/specimen.html (muestrario visual, claro y oscuro)
 npm run qa:docx -- <archivo>      # QA de un .docx generado
+npm run tokens:snapshot           # instantánea de compatibilidad al publicar versión
 ```
+
+Lo que verifica `build:skill`, todo calculado desde los tokens:
+
+| | Qué comprueba |
+|---|---|
+| `[GEN]` | Las tablas de la documentación coinciden con los tokens |
+| `[B2]` | Las razones de contraste declaradas coinciden con el cálculo WCAG |
+| `[B3]` | Los temas: mismas claves, valores de la paleta, `claro` = base |
+| `[B4]` | El CSS de Squarespace: hex de la paleta, `:root` generado sin editar, regiones `[TOKENS]` sin literales |
+| `[B6]` | La escala de pantalla y la regla de scope por plataforma (px/rem frente a pt) |
+| `[B7]` | La cadena de la taxonomía: componente → semántico → primitivo |
+| `[B8]` | Qué pasos de cada rampa pueden llevar una serie, por tema |
+| `[B9]` | Los generadores de impresión no consumen grupos de pantalla |
+| `[B10]` | El anillo de foco contra todas las superficies y rellenos |
+
+Fuera del compilador: `check-compat.js` (ningún token se renombra, se borra ni
+cambia de valor) y `check-parity.py` (los dos cargadores resuelven lo mismo).
 
 `dist/` se crea en tiempo de ejecución y está en `.gitignore`; nunca se commitea.
 
@@ -83,8 +102,17 @@ npm run qa:docx -- <archivo>      # QA de un .docx generado
 
 ## Estado
 
-`v1.8.0` — sistema en operación: fuente de verdad poblada y verificada por CI,
+`v1.9.0` — sistema en operación: fuente de verdad poblada y verificada por CI,
 capa estratégica oficial completa, generadores token-driven (docx/pptx/xlsx),
 componentes de documento/presentación/redes/email/web/cartografía, skill
-empaquetable y guía rápida (`GUIA-RAPIDA.md`). Pendientes y decisiones abiertas:
-ver `07_gobernanza/analisis-de-vacios.md` y `CHANGELOG.md`.
+empaquetable y guía rápida (`GUIA-RAPIDA.md`).
+
+La v1.9.0 añade las **fundaciones de pantalla**: escala tipográfica derivada por
+fórmula (H1–H6 más un paso *display*), espaciado en px, radios nombrados por su
+uso, tokens de anillo de foco y la ventana de serie de las rampas en claro y
+oscuro. Son ideas tomadas de **Astryx 0.7.17** (Meta, MIT); no es una dependencia.
+Cada regla nueva llegó con la verificación que la hace fallar en CI.
+
+Pendientes y decisiones abiertas: ver `07_gobernanza/analisis-de-vacios.md` y
+`CHANGELOG.md`. El que más bloquea hoy es la definición de los **colores de
+estado**: sin ella no hay sombras de estado ni registro de íconos de estado.

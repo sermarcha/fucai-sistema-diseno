@@ -61,5 +61,23 @@ Una serie → rampa naranja. Serie de territorio → rampa verde. Ejes/líneas/e
 
 Reglas: sin azul/rojo/morado/amarillo; máx. 3 tonos por gráfico sin justificación; tonos claros nunca como serie principal; negro nunca como serie; sin degradados en barras/sectores; resalta un dato clave en `#E94513` y atenúa el resto a `#CCCCCC`.
 
+## Qué pasos de la rampa pueden llevar una serie
+
+La rampa tiene siete pasos, pero **no los siete sirven para una serie**: un paso
+solo vale si alcanza ≥ 3:1 contra la superficie de la página, se distingue del
+paso anterior (≥ 1.25:1) y no es el negro.
+
+| Rampa | Sobre fondo claro | Sobre fondo oscuro |
+|-------|-------------------|--------------------|
+| Naranja (serie general) | pasos 1–3 | pasos 1–6 |
+| Verde (solo territorio) | pasos 1–3 | pasos 2–6 |
+| Neutral (ejes y etiquetas) | pasos 2–3 | pasos 3–6 |
+
+Dos cosas que conviene retener: **las rampas no cambian de valores en modo
+oscuro** —los mismos tonos funcionan sobre negro—, y sobre negro hay **más**
+pasos utilizables que sobre blanco, porque la paleta de FUCAI es cálida y clara.
+El paso 7 nunca es serie en ningún caso. En oscuro el verde arranca en el paso 2,
+porque `#1B4032` queda en 1.83:1 contra el negro.
+
 ## Impresión y modo oscuro
 CMYK naranja **0/70/92/0** (Pantone 1665 XGC); verde **75/0/53/58**. Siempre CMYK para offset. Sangrado 3 mm; PDF/X-4 o PDF/X-1a con fuentes incrustadas; 300 dpi. Modo oscuro: fondo negro, texto arena `#EDE8D3`.

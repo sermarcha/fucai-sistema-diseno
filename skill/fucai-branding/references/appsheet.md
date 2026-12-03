@@ -22,9 +22,16 @@ Branding de marca para las apps AppSheet de FUCAI. Para **sintaxis de expresione
 - Logo de la app / ícono de inicio: usa la "F" naranja sobre blanco (coherente con el favicon web). En cabeceras sobre fondo naranja, usa `logo_blanco.png`; sobre fondo claro, `logo_naranja.png`.
 - Mantén el slogan *Nuestro centro es la periferia* en la pantalla "Acerca de" / pie de la app.
 
+## Maquetación: lo que AppSheet decide por ti
+AppSheet **no expone breakpoints**. El número de columnas lo decide el ancho de pantalla del dispositivo; lo único configurable es el **ancho de columna** (`Default` / `Narrow` / `Wide`) y, en vistas de detalle, un diseño multicolumna de **máximo 3 columnas** en escritorio. No intentes imponer una grilla: no hay dónde.
+
+Lo que sí controlas es el ritmo del contenido, y ahí aplica la escala de pantalla del sistema (4·8·12·16·24·32·48 px). Ver `references/typography-layout.md`.
+
 ## Accesibilidad
 - Contraste mínimo 4.5:1 en texto de cuerpo; naranja↔blanco solo en títulos grandes.
 - Nunca transmitir estado/categoría solo por color: acompaña con etiqueta o ícono.
+- **Foco visible** en la navegación por teclado del cliente web. El anillo del sistema es **negro**, 2 px con 2 px de separación; sobre fondos oscuros, blanco. Ver `06_accesibilidad/estandar-accesibilidad.md`.
+- **Series de datos:** sobre fondo claro usa los pasos 1–3 de la rampa (más allá no alcanzan 3:1 contra el blanco); el negro nunca es serie.
 
 ## Voz
 Etiquetas, mensajes y textos de la app siguen `references/voice-tone.md`: sencillo, cercano, comunidades como protagonistas; evita "beneficiarios", "intervenir", etc.

@@ -12,6 +12,100 @@ y el versionado es [Semántico](https://semver.org/lang/es/) (MAJOR.MINOR.PATCH)
 
 _Nada aún._
 
+## [1.9.0] — 2026-12-03
+
+MINOR: fundaciones de token para pantalla, inspiradas en **Astryx 0.7.17** (Meta,
+MIT) — ideas, no dependencia. Entrega A del plan de mejoras. Cierra cuatro vacíos
+de `07_gobernanza/analisis-de-vacios.md` y corrige un defecto de accesibilidad del
+sitio. **Ningún token existente cambia de nombre ni de valor**, y las tres
+plantillas de Office salen byte a byte idénticas.
+
+### Añadido
+
+- **Escala tipográfica de pantalla, generada por fórmula** (`font.scale`). Cierra
+  «faltan H4–H6 y la escala web» (§3). `tokens.json` guarda solo base (16 px),
+  razón (1,25) y el mapa rol → paso; los tamaños los derivan `lib/tokens.js` y su
+  espejo `lib/tokens.py` y se publican como `font.size.web.*`: display 49 · H1 39 ·
+  H2 31 · H3 25 · H4 20 · H5 16 · H6 13 · cuerpo 16 · caption y footer 13 px. La
+  **regla de redondeo** queda por escrito —entero más cercano, la mitad hacia
+  arriba— porque `round()` de Python redondea al par y `Math.round()` de JS no.
+  Razón 1,25 porque es la media geométrica de la escala impresa (1,263 de 11 a
+  28 pt). **Ningún rol baja de 12 px.** Interlineado por tramos
+  (`font.lineHeight.web.*`): 1.5 bajo 20 px · 1.4 de 20 a 31 · 1.25 desde 32.
+- **Escala de espaciado de pantalla** (`space.web.*`): los mismos siete pasos en
+  px sobre base 4. Importa porque 1 pt = 1,333 px y hasta ahora el único
+  espaciado tokenizado estaba en pt: usarlo en una hoja de estilos dejaba el
+  espaciado un 33 % corto.
+- **`layout.breakpoint.compact`** (640 px), el único corte que FUCAI decide — el
+  que ya usaba `bloque-cifras.html`. Squarespace 7.1 y AppSheet **no exponen
+  breakpoints**; eso queda documentado como dato con su fuente, no como token.
+- **Radios nombrados por su uso**: `radius.element` y `radius.container`, alias de
+  `radius.sm` (4 px). No cambian ningún valor visible; zanjan la ambigüedad de
+  `card.md`, que ofrecía «4 u 8 px» sin criterio.
+- **Tokens de anillo de foco** (`focus.ring.color/width/offset/style`), con el
+  color de cada tema en `temas/*.json`.
+- **Ventana de serie de las rampas, por tema** (`02_identidad-visual/color.md`).
+  Cierra «data-viz en oscuro» (§3) con un hallazgo: **las rampas no necesitan
+  valores distintos en oscuro**; lo que cambia es cuántos pasos pueden llevar una
+  serie. En claro, 3 pasos por rampa; en oscuro, hasta 6.
+- **`scripts/check-compat.js`** + instantáneas en `03_tokens/compat/`: prueba
+  mecánica de que ningún token se renombra, se borra ni cambia de valor.
+- **`scripts/check-parity.py`**: compara clave por clave lo que resuelve el
+  cargador de Node contra el de Python. Sin esto, una diferencia de redondeo
+  entre lenguajes produciría tamaños distintos según quién genere la pieza.
+- **Cinco verificaciones nuevas en `build-skill.js`**, todas en CI: **[B6]**
+  escala derivada (ningún rol < 12 px, cuerpo = base, hay paso display) y scope
+  por plataforma (px/rem bajo `.web`, pt fuera; lista cerrada de grupos de primer
+  nivel) · **[B7]** cadena de la taxonomía (ningún hex fuera de `color.*`; cada
+  nivel referencia al que le toca) · **[B8]** ventana de serie recalculada desde
+  tokens y temas · **[B9]** los generadores de impresión no consumen grupos de
+  pantalla · **[B10]** matriz de contraste del anillo de foco (28 pares).
+- **Bloque de modo oscuro en el specimen**, renderizado desde `temas/oscuro.json`:
+  el primer consumidor programático que tienen los archivos de tema.
+- **`BLOQUE 0` en `fucai-custom.css`**: `:root` de custom properties generado
+  desde los tokens, que el build reescribe y el CI compara byte a byte.
+
+### Cambiado
+
+- **El anillo de foco del sitio pasa de naranja a NEGRO** (y a blanco sobre
+  lienzo oscuro). Es el único cambio visible de esta versión y corrige un defecto
+  real: el anillo naranja pasa sobre blanco (3,94) y arena (3,21) pero queda en
+  **1,00 sobre una sección naranja**, 1,62 sobre una verde y 1,95 en una caja
+  durazno — justo donde más se navega con teclado. El negro es el único color de
+  la paleta que alcanza ≥ 3:1 contra las ocho superficies claras y rellenos de
+  marca.
+- **[B4]** se amplía de «hex de la paleta» a «hex y medidas desde tokens», con
+  regiones marcadas `[TOKENS]` donde no se admite ningún literal. Crecen a medida
+  que cada bloque del CSS se migra, sin reescribir de golpe un archivo en
+  producción.
+- **[B2]** se extiende a `DESIGN.md` y a `skill/.../color-system.md`, que
+  publicaban tablas de contraste que nadie verificaba pese a viajar dentro del
+  paquete que se sube a claude.ai. Sus cifras estaban bien; ahora no pueden
+  derivar. De 25 a 49 pares.
+- **`[GEN]` ahora verifica los tokens numéricos.** `display()` devolvía `null`
+  para los números, así que `font.weight.*`, `font.lineHeight.*` y
+  `font.tracking.*` podían derivar en silencio. De 80 a 115 celdas verificadas.
+- **Skill `fucai-branding` a 3.3**: escala de pantalla, espaciado en px, radios
+  por uso, anillo de foco y ventana de serie en `SKILL.md`, `references/web.md`,
+  `typography-layout.md`, `color-system.md` y `appsheet.md`.
+- **`analisis-de-vacios.md`**: la entrada «Sin CI» de §7 llevaba meses en rojo sin
+  serlo. Los **colores de estado** suben de prioridad media a **alta**: bloquean
+  las sombras internas de estado y el registro de íconos de estado.
+- CI: paridad de cargadores, verificación de que nada generado quedó sin
+  commitear, specimen de humo y QA de la plantilla `.docx`.
+
+### Deprecado
+
+_Nada._ Ningún token se renombró ni se eliminó; `radius.sm` y `radius.md` siguen
+siendo los primitivos, y los nombres por uso son alias que apuntan a ellos.
+
+### Decisiones abiertas
+
+Cinco `[POR CONFIRMAR]` nuevos en `07_gobernanza/analisis-de-vacios.md` §9, todos
+sobre el sitio en vivo (fuera del alcance de este cambio): fuente del cuerpo en
+web, interlineado de los títulos grandes, la sombra naranja del botón, el
+`font-size: 11.5px` de `bloque-cifras.html` y su `border-radius: 6px`.
+
 ## [1.8.0] — 2026-08-26
 
 MINOR: nuevo token `accent.hover`, nuevas verificaciones del build, guía rápida,

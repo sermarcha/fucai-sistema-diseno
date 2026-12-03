@@ -356,8 +356,35 @@ divide); se agrupa con espacio en blanco, **no con cajas ni bordes**; aperturas
 generosas (un H1 naranja + un pilar en cursiva + aire). Márgenes de documento
 consistentes: 2.5 cm (A4) / 1 in (Carta).
 
-> `[POR CONFIRMAR]` Grilla de columnas, anchos de contenedor y **breakpoints**
-> responsive (móvil/tablet/escritorio): aún no tokenizados.
+### Escala de pantalla (web/AppSheet)
+
+El espaciado de pantalla tiene **los mismos siete pasos, en px**:
+4 · 8 · 12 · 16 · 24 · 32 · 48 (`space.web.*`). **No son intercambiables con los
+de impresión:** 1 pt = 1,333 px, así que escribir el valor en pt dentro de una
+hoja de estilos deja el espaciado un 33 % corto.
+
+La tipografía de pantalla **se deriva por fórmula**, no se escribe a mano:
+`px = redondeo(16 × 1,25^paso)`, al entero más cercano.
+
+| Rol | px | rem | Interlineado |
+|-----|----|-----|--------------|
+| Display (hero) | 49 | 3.0625 | 1.25 |
+| H1 | 39 | 2.4375 | 1.25 |
+| H2 | 31 | 1.9375 | 1.4 |
+| H3 | 25 | 1.5625 | 1.4 |
+| H4 | 20 | 1.25 | 1.4 |
+| H5 | 16 | 1 | 1.5 |
+| H6 (etiqueta en mayúscula) | 13 | 0.8125 | 1.5 |
+| Cuerpo | 16 | 1 | 1.5 |
+| Caption / Footer | 13 | 0.8125 | 1.5 |
+
+Suelo del sistema: **12 px**. Ningún rol baja de ahí.
+
+**Breakpoints.** Uno solo, el que FUCAI decide: por debajo de **640 px**
+(`layout.breakpoint.compact`) el contenido pasa a una columna. La grilla de
+columnas y los anchos de contenedor **no se tokenizan a propósito**: Squarespace
+7.1 no expone breakpoints —el diseño móvil va por sección en Fluid Engine— y
+AppSheet tampoco. Un token que nadie puede hacer cumplir es peor que ninguno.
 
 ---
 
@@ -366,16 +393,32 @@ consistentes: 2.5 cm (A4) / 1 in (Carta).
 ```css
 :root {
   --radio-none: 0px;
-  --radio-sm:   4px;  /* radio de marca: botones y tarjetas */
-  --radio-md:   8px;  /* contenedores grandes */
-  --sombra-sm:  0px 1px 3px 0px #CCCCCC; /* única elevación sutil; default = sin sombra */
-  --duracion-rapida: 150ms; /* hover, foco */
+  --radio-sm:   4px;  /* primitivo: radio de marca (Manual §6.4) */
+  --radio-md:   8px;  /* primitivo: contenedores grandes */
+  --radio-element:   var(--radio-sm); /* por uso: botones, campos, badges */
+  --radio-container: var(--radio-sm); /* por uso: tarjetas, cajas, bandas */
+  --sombra-sm:  0px 1px 3px 0px #CCCCCC; /* ÚNICA elevación; default = sin sombra */
+  --duracion-rapida: 150ms; /* hover */
   --duracion-base:   250ms; /* contenido / cambio de estado */
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-in:       cubic-bezier(0.4, 0, 1, 1);
   --easing-out:      cubic-bezier(0, 0, 0.2, 1);
+  --foco-color:  #000000;  /* NEGRO, no naranja — ver más abajo */
+  --foco-grosor: 2px;
+  --foco-offset: 2px;
+  --foco-estilo: solid;
 }
 ```
+
+En una hoja nueva se escribe el **nombre por uso** (`--radio-element`), no la
+talla: la talla puede cambiar algún día, el uso no. El juego completo y al día lo
+emite el build en `design-system/tokens.css`.
+
+**Un solo nivel de elevación, a propósito.** Ningún componente del sistema pide
+un segundo: la tarjeta no lleva sombra por defecto, el menú flotante de AppSheet
+lo dibuja AppSheet, y los diálogos y paneles sobrepuestos no existen. La marca
+agrupa con espacio en blanco, no con cajas, y un segundo nivel sin consumidor es
+una invitación a usarlo. **Nunca sombras de color.**
 
 ### Web / artefactos
 
@@ -388,7 +431,14 @@ consistentes: 2.5 cm (A4) / 1 in (Carta).
 - **Tarjeta (card):** fondo `--color-fondo`, redondeo `--radio-sm`/`--radio-md`, un
   foco por tarjeta, profundidad mínima (usar `--sombra-sm` solo si es imprescindible;
   default sin sombra). Agrupar con aire, no con bordes pesados.
-- **Foco (teclado):** indicador visible, contraste ≥ 3:1.
+- **Foco (teclado):** anillo **negro** de `--foco-grosor` con `--foco-offset` de
+  separación, con `outline` — nunca `box-shadow`, que el modo de alto contraste
+  de Windows descarta. **No es naranja**, aunque el naranja sea el acento: pasa
+  sobre blanco (3.94) y arena (3.21) pero queda en 1.00 sobre una sección
+  naranja, 1.62 sobre una verde y 1.95 en una caja durazno. El negro es el único
+  color de la paleta que alcanza ≥ 3:1 contra las ocho superficies claras y
+  rellenos de marca; sobre el lienzo oscuro se invierte a blanco. Matriz completa
+  en `06_accesibilidad/estandar-accesibilidad.md`.
 
 ### Documento (Word/PDF) — el contexto principal de FUCAI
 
