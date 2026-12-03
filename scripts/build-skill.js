@@ -42,6 +42,7 @@ function deep(v) {
 function display(v) {
   v = deep(v);
   if (typeof v === "string") return v.startsWith("#") ? v.toUpperCase() : v;
+  if (typeof v === "number") return String(v); // ratios de social.marca.*, print.resolucion
   if (Array.isArray(v)) return v.join(", ");
   if (isObj(v) && "value" in v && "unit" in v) return v.value + " " + v.unit;
   return null; // compuesto (p. ej. sombra): no se verifica como celda simple
@@ -81,9 +82,11 @@ const GEN_TARGETS = [
   "skill/fucai-branding/references/email.md",
   "02_identidad-visual/ilustracion-editorial.md",
   "04_componentes/cartografia/README.md",
+  "04_componentes/social/formatos.md",
+  "skill/fucai-branding/references/color-system.md",
 ];
 const GEN_RE = /\[GEN\][^\n]*tokens\.json/;
-const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|email|state|carto|dataviz|radius|elevation|motion)\.[A-Za-z0-9_.\-]+)`/g;
+const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|email|state|carto|dataviz|radius|elevation|motion|social|print)\.[A-Za-z0-9_.\-]+)`/g;
 
 function checkGenTables() {
   const issues = [];
@@ -281,6 +284,116 @@ function checkDocHex() {
   return { issues, filesChecked, hexChecked, exentos };
 }
 
+/* ===== [B12] formatos de red: toda medida con fuente, fecha y estado ====== */
+// Las medidas de una red social NO son decisiones de FUCAI: son hechos de una
+// plataforma ajena, y caducan sin avisar. El repositorio ya traía nueve tamaños
+// en prosa (`references/canva.md`) sin una sola fuente, y al comprobarlos el
+// 2026-12-03 resultó que el feed vertical llevaba años desactualizado: Meta
+// recomienda 1440 x 1800, no 1080 x 1350.
+//
+// Esta verificación convierte en mecánica la regla «las medidas de plataforma
+// caducan». Tres comprobaciones, dos niveles de severidad:
+//
+//   FALLA  1. Todo `social.formato.*` declara $extensions.fucai con `fuente`
+//             (URL), `verificado` (fecha ISO) y `estado`.
+//   FALLA  2. `estado` es `verificado` o `por-confirmar`, y la fecha es real y
+//             no está en el futuro.
+//   AVISA  3. La fecha pasa de doce meses, o el estado sigue `por-confirmar`.
+//
+// El aviso no rompe el build a propósito: una medida caducada no es un error de
+// quien abre el PR de hoy, es trabajo de mantenimiento que hay que VER.
+const FORMAT_PREFIX = "social.formato.";
+const MESES_CADUCIDAD = 12;
+function checkSocialFormats() {
+  const issues = [], warns = [];
+  // Nombres de formato = el segmento que sigue a social.formato.
+  const formatos = [...new Set(Object.keys(T.flat)
+    .filter((k) => k.startsWith(FORMAT_PREFIX))
+    .map((k) => k.slice(FORMAT_PREFIX.length).split(".")[0]))].sort();
+  if (!formatos.length) return { issues: ["tokens.json: no hay ningún `social.formato.*`"], warns, formatos };
+
+  const hoy = new Date();
+  for (const f of formatos) {
+    const ruta = FORMAT_PREFIX + f;
+    const ext = T.extensions(ruta);
+    if (!ext) { issues.push("tokens.json: `" + ruta + "` no declara $extensions.fucai (fuente, verificado, estado)"); continue; }
+
+    if (!ext.fuente || !/^https?:\/\//.test(String(ext.fuente)))
+      issues.push("tokens.json: `" + ruta + "` no declara una `fuente` con URL de la documentación oficial");
+
+    const fecha = String(ext.verificado || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      issues.push("tokens.json: `" + ruta + "` no declara `verificado` como fecha AAAA-MM-DD");
+    } else {
+      const d = new Date(fecha + "T00:00:00Z");
+      if (isNaN(d.getTime())) issues.push("tokens.json: `" + ruta + "`: `verificado` = \"" + fecha + "\" no es una fecha real");
+      else if (d > hoy) issues.push("tokens.json: `" + ruta + "`: `verificado` = \"" + fecha + "\" está en el futuro");
+      else {
+        const meses = (hoy - d) / (1000 * 60 * 60 * 24 * 30.44);
+        if (meses > MESES_CADUCIDAD)
+          warns.push("`" + ruta + "`: verificado hace " + Math.floor(meses) + " meses (" + fecha +
+            "). Vuelve a comprobarlo en " + ext.fuente);
+      }
+    }
+
+    if (!["verificado", "por-confirmar"].includes(String(ext.estado)))
+      issues.push("tokens.json: `" + ruta + "`: `estado` debe ser \"verificado\" o \"por-confirmar\", y dice \"" + ext.estado + "\"");
+    else if (ext.estado === "por-confirmar")
+      warns.push("`" + ruta + "`: sigue [POR CONFIRMAR] — la medida es una recomendación de FUCAI, no un dato verificado de la plataforma");
+
+    // La geometría tiene que cerrar: ancho y alto existen y son px.
+    for (const lado of ["ancho", "alto"]) {
+      const v = T.flat[ruta + "." + lado];
+      if (!isObj(v) || !("value" in v)) { issues.push("tokens.json: `" + ruta + "." + lado + "` falta o no es una dimensión"); continue; }
+      if (v.unit !== "px") issues.push("tokens.json: `" + ruta + "." + lado + "` está en " + v.unit + " y un lienzo de pantalla se mide en px");
+    }
+    // Las zonas seguras son fracciones, no píxeles: 0 <= z < 1 y no se solapan.
+    const za = T.flat[ruta + ".zonaSegura.arriba"], zb = T.flat[ruta + ".zonaSegura.abajo"];
+    for (const [n, z] of [["arriba", za], ["abajo", zb]]) {
+      if (typeof z !== "number") { issues.push("tokens.json: `" + ruta + ".zonaSegura." + n + "` falta o no es un número"); continue; }
+      if (z < 0 || z >= 1) issues.push("tokens.json: `" + ruta + ".zonaSegura." + n + "` = " + z + " — es una FRACCIÓN del alto, entre 0 y 1");
+    }
+    if (typeof za === "number" && typeof zb === "number" && za + zb >= 1)
+      issues.push("tokens.json: `" + ruta + "`: las zonas seguras suman " + (za + zb) + " y no dejan lienzo utilizable");
+  }
+
+  // Las fracciones de marca también son fracciones.
+  for (const k of Object.keys(T.flat).filter((x) => x.startsWith("social.marca."))) {
+    const v = T.flat[k];
+    if (typeof v !== "number" || v <= 0 || v >= 1)
+      issues.push("tokens.json: `" + k + "` = " + v + " — es una FRACCIÓN del lienzo, entre 0 y 1 (ver la nota del grupo)");
+  }
+
+  // La tabla de equivalencias en píxeles NO se escribe a mano: se calcula aquí y
+  // se compara contra la que está publicada. Es lo que impide que alguien cambie
+  // una fracción y deje la tabla del documento contando otra cosa.
+  const ETIQUETA = { vertical: "Vertical", cuadrado: "Cuadrado", completo: "Completo", enlace: "Enlace" };
+  const rel = "04_componentes/social/formatos.md";
+  const p = path.join(ROOT, rel);
+  if (!fs.existsSync(p)) {
+    issues.push(rel + ": ARCHIVO FALTANTE (es el consumidor de social.*)");
+  } else {
+    const bloque = fs.readFileSync(p, "utf8").split("[B12] equivalencias")[1];
+    if (!bloque) issues.push(rel + ": falta la tabla marcada `[B12] equivalencias`");
+    else {
+      const logoR = T.flat["social.marca.logoMinAncho"], textoR = T.flat["social.marca.textoMin"], margenR = T.flat["social.marca.margen"];
+      for (const f of formatos) {
+        const a = T.flat[FORMAT_PREFIX + f + ".ancho"], h = T.flat[FORMAT_PREFIX + f + ".alto"];
+        if (!isObj(a) || !isObj(h)) continue;
+        const corto = Math.min(a.value, h.value);
+        const want = [Math.round(a.value * logoR), Math.round(a.value * textoR), Math.round(corto * margenR)];
+        const fila = bloque.split("\n").find((l) => l.trim().startsWith("| " + (ETIQUETA[f] || f)));
+        if (!fila) { issues.push(rel + ": la tabla de equivalencias no tiene fila para «" + (ETIQUETA[f] || f) + "»"); continue; }
+        const got = fila.split("|").slice(2, 5).map((c) => parseInt(c.replace(/\D/g, ""), 10));
+        if (got.join(",") !== want.join(","))
+          issues.push(rel + ": equivalencias de «" + (ETIQUETA[f] || f) + "» dicen " + got.join("/") +
+            " px y el cálculo da " + want.join("/") + " px (logo/texto/margen)");
+      }
+    }
+  }
+  return { issues, warns, formatos };
+}
+
 /* ===================== [A] emitir el paquete dist/skill =================== */
 function section(md, title) { // extrae "## title" hasta el próximo "## "
   const re = new RegExp("(^|\\n)## " + title + "[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)");
@@ -447,7 +560,14 @@ function main() {
   if (rd.issues.length) rd.issues.forEach((i) => console.log("    ✗ " + i));
   else console.log("    ✓ todo hex de la documentación corresponde a un token");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues);
+  console.log("\n[B12] Formatos de red — fuente, fecha de verificación y vigencia:");
+  const rf = checkSocialFormats();
+  console.log("    formatos verificados: " + rf.formatos.length + " (" + rf.formatos.join(", ") + ")");
+  if (rf.issues.length) rf.issues.forEach((i) => console.log("    ✗ " + i));
+  else console.log("    ✓ todo formato declara fuente, fecha y estado, y su geometría cierra");
+  rf.warns.forEach((w) => console.log("    ⚠ " + w));
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues, rf.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -463,4 +583,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, checkSocialFormats, emitBundle, GEN_TARGETS };

@@ -96,4 +96,21 @@ function ramp(name) {
 const RAMP = { orange: ramp("naranja"), green: ramp("verde"), neutral: ramp("neutral") };
 const RAMP_ORANGE = RAMP.orange, RAMP_GREEN = RAMP.green, RAMP_NEUTRAL = RAMP.neutral;
 
-module.exports = { C, FONT, SZ, PT, twips, raw, hex, resolve, leaves, flat, RAMP, RAMP_ORANGE, RAMP_GREEN, RAMP_NEUTRAL, tokensPath: TOKENS_PATH, meta: tokens.$meta };
+// Árbol crudo, tal cual está en tokens.json. Lo necesita quien tenga que leer
+// metadatos que NO son valores y por eso no aparecen en `leaves`: hoy, el
+// `$extensions.fucai` (fuente, fecha de verificación y estado) con el que cada
+// formato de red declara de dónde salió su medida. Ver [B12] en build-skill.js.
+const tree = tokens;
+
+// Metadatos de procedencia de un grupo: { fuente, verificado, estado, nota }.
+// Devuelve null si el grupo no existe o no declara ninguno.
+function extensions(dotted) {
+  let node = tokens;
+  for (const k of dotted.split(".")) {
+    if (!node || typeof node !== "object" || !(k in node)) return null;
+    node = node[k];
+  }
+  return (node && node.$extensions && node.$extensions.fucai) || null;
+}
+
+module.exports = { C, FONT, SZ, PT, twips, raw, hex, resolve, leaves, flat, RAMP, RAMP_ORANGE, RAMP_GREEN, RAMP_NEUTRAL, tokensPath: TOKENS_PATH, meta: tokens.$meta, tree, extensions };

@@ -60,4 +60,22 @@ Una serie → rampa naranja. Serie de territorio → rampa verde. Ejes/líneas/e
 Reglas: sin azul/rojo/morado/amarillo; máx. 3 tonos por gráfico sin justificación; tonos claros nunca como serie principal; negro nunca como serie; sin degradados en barras/sectores; resalta un dato clave en `#E94513` y atenúa el resto a `#CCCCCC`.
 
 ## Impresión y modo oscuro
-CMYK naranja **0/70/92/0** (Pantone 1665 XGC); verde **75/0/53/58**. Siempre CMYK para offset. Sangrado 3 mm; PDF/X-4 o PDF/X-1a con fuentes incrustadas; 300 dpi. Modo oscuro: fondo negro, texto arena `#EDE8D3`.
+
+CMYK naranja **0/70/92/0** (Pantone 1665 XGC); verde **75/0/53/58**. Modo oscuro: fondo negro, texto arena `#EDE8D3`.
+
+Los parámetros de entrega a imprenta ya no viven en esta frase: son tokens
+`print.*` y los verifica el build. Son de **imprenta** (offset o digital), no de
+documento de oficina: un `.docx` se imprime en una impresora de escritorio y no
+lleva sangrado ni perfil de color.
+
+<!-- [GEN] derivado de tokens.json (print.*) -->
+
+| Parámetro | Token | Valor |
+|-----------|-------|-------|
+| Sangrado por lado | `print.sangrado` | 3 mm |
+| Margen de seguridad | `print.margenSeguridad` | 5 mm — `[POR CONFIRMAR]` con la imprenta |
+| Resolución mínima de imagen | `print.resolucion` | 300 dpi al tamaño final |
+| Espacio de color | `print.perfilColor` | CMYK (nunca RGB para offset) |
+| Formato de entrega | `print.formatoEntrega` | PDF/X-4 o PDF/X-1a con fuentes incrustadas |
+
+Detalle y ficha de entrega: `04_componentes/social/formatos.md` del sistema de diseño.

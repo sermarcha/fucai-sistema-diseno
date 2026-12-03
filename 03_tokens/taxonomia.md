@@ -32,9 +32,26 @@ NIVEL 3 — DE COMPONENTE   appsheet.primary = "{brand.primary}" (mapeo a plataf
 2. **Semánticos** (`surface.*`, `brand.*`, `accent.*`, `text.*`): dan significado
    y **codifican las reglas duras**. Nunca contienen un hex; siempre referencian
    un primitivo.
-3. **De componente** (`docx.*`, `pptx.*`, `appsheet.*`): el contrato final que
-   consume cada generador. Referencian semánticos (o, excepcionalmente, otro
-   token de componente), nunca un primitivo directo ni un hex.
+3. **De componente** (`docx.*`, `pptx.*`, `appsheet.*`, `email.*`, `social.*`,
+   `print.*`): el contrato final que consume cada generador o cada ficha.
+   Referencian semánticos (o, excepcionalmente, otro token de componente), nunca
+   un primitivo directo ni un hex.
+
+Los contratos de nivel 3 llevan **espacio de nombres de primer nivel** y esa lista
+se amplía solo por decisión del Guardián de marca:
+
+| Contrato | Qué gobierna |
+|----------|--------------|
+| `docx.*` · `pptx.*` | Documento de oficina y presentación |
+| `appsheet.*` | Aplicaciones AppSheet |
+| `email.*` | Correo HTML (notificación, boletín, firma) |
+| `social.*` | Lienzos de redes y presencia de marca en pantalla pequeña |
+| `print.*` | Producción de **imprenta** (offset/digital), distinta del documento de oficina |
+
+Dos de ellos no son color, y conviene no confundirlos con el resto: `social.*` y
+`print.*` gobiernan **geometría y producción**. Un `.docx` se imprime en una
+impresora de escritorio y no lleva sangrado; una pieza de imprenta sí. Separarlos
+es lo que impide que un valor de offset se cuele en una plantilla de Word.
 
 Las **rampas de visualización de datos** viven en `dataviz.ramp.*` (naranja, verde
 y neutral, 7 pasos cada una, índice 1→7 de oscuro a claro). Son de nivel componente:
@@ -79,14 +96,55 @@ Por eso no existe un genérico `surface.title` sin plataforma: poner naranja a
 sangre es correcto en una portada de PowerPoint y prohibido en Word. El scope
 hace que esa diferencia sea explícita y verificable, no un criterio humano.
 
-## Extensión del tipo `dimension` (pt, cm, in)
+## Extensión del tipo `dimension` (pt, cm, in, mm)
 
 El borrador W3C define `dimension` con unidades `px`/`rem` (contexto pantalla).
 FUCAI produce sobre todo documentos de oficina e impresión, así que **extendemos**
-el tipo a `pt` (tipografía y espaciado), `cm` y `in` (márgenes). El valor sigue
-siendo un objeto `{ "value": <número>, "unit": "pt" | "cm" | "in" }`, legible por
+el tipo a `pt` (tipografía y espaciado), `cm` e `in` (márgenes) y `mm` (producción
+de imprenta: sangrado y margen de seguridad). El valor sigue siendo un objeto
+`{ "value": <número>, "unit": "pt" | "cm" | "in" | "mm" | "px" }`, legible por
 máquina. Los generadores convierten a la unidad nativa de cada plataforma (p. ej.
 docx-js usa veinteavos de punto: pt × 20).
+
+## Extensión del tipo `string`
+
+Dos valores de producción no son medidas ni colores, y forzarlos a un tipo W3C
+sería peor que nombrarlos: el **espacio de color** de entrega (`print.perfilColor`)
+y el **formato del archivo** que recibe la imprenta (`print.formatoEntrega`). Son
+decisiones de marca tan duras como un margen —entregar en RGB arruina un tiraje—,
+así que viven en los tokens con `$type: "string"`, no en prosa.
+
+Es una extensión acotada: `string` **solo** se usa cuando el valor es una decisión
+normativa que el build tiene que poder verificar en una tabla `[GEN]`. No es un
+cajón para texto libre; para eso está `$description`.
+
+## Procedencia: `$extensions.fucai` (fuente, fecha y estado)
+
+Hay valores que **FUCAI no decide**: las medidas de los lienzos de redes sociales
+son hechos de una plataforma ajena que cambian sin avisar. Un token así necesita
+algo que los demás no: decir de dónde salió y cuándo se comprobó.
+
+Para eso, y usando el campo `$extensions` que el borrador W3C reserva a datos
+propios de cada sistema, los grupos de `social.formato.*` declaran:
+
+```json
+"$extensions": { "fucai": {
+  "fuente":     "https://…",      // URL de la documentación OFICIAL de la plataforma
+  "verificado": "2026-12-03",     // fecha ISO de la última comprobación
+  "estado":     "verificado",     // o "por-confirmar"
+  "nota":       "qué dice exactamente la fuente"
+} }
+```
+
+**Regla dura: las medidas de plataforma caducan.** No se escriben de memoria ni se
+copian de un blog. `[B12]` en `scripts/build-skill.js` **falla** si a un formato le
+falta fuente, fecha o estado, y **avisa** cuando la fecha pasa de doce meses o el
+estado sigue `por-confirmar`. El aviso no rompe el build a propósito: una medida
+caducada no es un error de quien abre el PR de hoy, pero tiene que verse.
+
+Por qué hacía falta: el repositorio traía nueve tamaños de red en prosa, sin una
+sola fuente. Al comprobarlos el 2026-12-03, el lienzo principal llevaba meses
+desactualizado.
 
 ## Temas (`temas/*.json`)
 
