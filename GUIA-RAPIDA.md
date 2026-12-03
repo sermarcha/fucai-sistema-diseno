@@ -73,6 +73,9 @@ En pantalla, **nada por debajo de 12 px**.
 - **Un breakpoint:** bajo 640 px, todo a una columna.
 - **Series de datos:** sobre claro, pasos 1–3 de la rampa; sobre oscuro, hasta el
   6. El paso 7 nunca es serie; el negro tampoco.
+- **Estados:** aprobado = check **negro** · pendiente = reloj gris · revisar =
+  triángulo naranja · rechazado = aspa naranja oscuro. Siempre ícono + palabra.
+  **El éxito no es verde**: el verde es solo territorio.
 
 ## Voz (junto al fuego, no desde un podio)
 

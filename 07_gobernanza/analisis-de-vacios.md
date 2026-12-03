@@ -11,9 +11,10 @@ de FUCAI) · **deuda** (técnica, implementable).
 > (§3) · ✅ grilla y breakpoints, en lo que era tokenizable (§3) · ✅ data-viz en
 > modo oscuro (§3) · ✅ la nota «Sin CI» de §7, que ya no era cierta.
 > **Nuevos marcadores `[POR CONFIRMAR]`** registrados en §9, al final.
-> **Sigue abierto y bloquea trabajo:** los **colores de estado** (§3). Sin ellos no
-> hay sombras internas de estado (Fase 5) ni registro semántico de íconos de
-> estado (Fase 7, Entrega B).
+> ✅ **Resuelto también: los colores de estado** (§3), que eran lo único que
+> bloqueaba la Entrega B. La decisión difícil —el éxito **no** es verde— queda
+> tomada, razonada y, sobre todo, **verificada**: `[B11]` falla si alguien tiñe de
+> verde un estado en cualquier tema.
 
 > **Actualización 2026-06-25 (pendiente de commit).** Resueltos con información oficial
 > de FUCAI y trabajo técnico: ✅ posicionamiento, arquetipo y personalidad de marca
@@ -60,15 +61,24 @@ de FUCAI) · **deuda** (técnica, implementable).
   mínimo** (mm/px) y el **formato vectorial (SVG)** — hoy solo hay PNG.
 - **(M · deuda)** **Iconografía:** la carpeta `iconos/` está **vacía** (solo `.gitkeep`);
   faltan la **grilla de construcción**, los tamaños estándar y la **librería de `.svg`**.
-- **(A · decisión) ⛔ BLOQUEA TRABAJO — Colores de estado** (éxito / error / alerta /
-  pendiente / en preparación): sin definir como tokens. La paleta excluye el rojo
-  y el azul genéricos, así que exige una decisión de marca, no una elección
-  técnica. **Sube de media a alta prioridad** porque ya está frenando dos cosas
-  concretas: las sombras internas de estado (quedaron fuera de la Fase 5) y el
-  registro semántico de íconos de estado (Fase 7, Entrega B, que no puede
-  empezar). La dificultad real: el verde es el candidato natural para «éxito»,
-  pero en FUCAI el verde es **exclusivo de territorio**, así que o se rompe esa
-  regla o el éxito se comunica de otro modo.
+- ✅ **RESUELTO 2026-12-03 — Colores de estado.** Cuatro tokens semánticos:
+  `state.success` (negro, check), `state.pending` (gris borde, reloj),
+  `state.attention` (naranja, triángulo) y `state.critical` (naranja oscuro,
+  círculo con aspa), con su equivalente invertido en el tema oscuro. La paleta no
+  gana ningún color: los cuatro referencian primitivos que ya existían, así que
+  el rojo y el azul genéricos siguen fuera.
+  **El éxito no es verde**, y esa es la decisión que importa. El verde es
+  exclusivo de territorio por regla del Manual v1.1, y en las apps de FUCAI ambas
+  cosas conviven —un módulo de chagras tiene registros territoriales y registros
+  aprobados—, así que teñir de verde un «aprobado» volvería ambiguo el color. El
+  éxito se afirma en negro con un check: el principio es que **FUCAI no celebra
+  con color, colorea lo que pide atención**. No cuesta nada porque el estado ya
+  debía comunicarse con forma y palabra por accesibilidad.
+  `[B11]` hace cumplir las dos reglas: ningún estado es verde en ningún tema, y
+  todos declaran forma y palabra. Ver `02_identidad-visual/color.md`.
+  **Desbloquea la Fase 7 de la Entrega B** (registro semántico de íconos). Las
+  sombras internas de estado siguen fuera, pero ya no por falta de tokens: por
+  falta de consumidor (ver `02_identidad-visual/forma-y-profundidad.md`).
 - ✅ **RESUELTO 2026-12-03 — Tipografía web (H4–H6 y escala en rem/px).** La escala
   de pantalla se **deriva** de `font.scale` (base 16 px, razón 1,25, mapa rol →
   paso) y se publica como `font.size.web.*`: display, H1–H6, cuerpo, caption y
@@ -174,13 +184,13 @@ humanas.
 
 | Prioridad | Vacíos |
 |-----------|--------|
-| **Alta (decisión humana)** | **Colores de estado** (bloquea íconos de estado y sombras de estado) · posicionamiento formal · arquetipo · personalidad. |
+| **Alta (decisión humana)** | Posicionamiento formal · arquetipo · personalidad. |
 | **Media (decisión)** | "familias acompañadas" · política de localización · audiencias detalladas · las cinco decisiones de §9. |
 | **Media (deuda técnica)** | Logo (mono/SVG/tamaño mín.) · librería de iconos · builders docx · **QA pptx/xlsx** · dependencia `naane-branding` · pruebas de los generadores. |
 | **Baja** | Convención de commit/tag del último cambio · puntuación · glosario · microcopy · ilustración · banco de fotos · LICENSE · LFS en remoto. |
 
 Resueltos en v1.9.0 y retirados de la tabla: H4–H6 y escala web · grilla y
-breakpoints · data-viz en oscuro · CI. Los tokens sin consumidor dejan de ser un
+breakpoints · data-viz en oscuro · **colores de estado** · CI. Los tokens sin consumidor dejan de ser un
 vacío: ahora son una **regla** de la taxonomía.
 
 **Nada de lo anterior es un error del sistema:** son extensiones previstas (decisiones

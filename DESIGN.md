@@ -223,6 +223,29 @@ los neutros).
 | Blanco (`color.blanco`) | Durazno (`color.durazno`) | 2:1 | ✕ NUNCA como texto o ícono: es solo fondo |
 | Blanco (`color.blanco`) | Verde claro (`color.verde-claro`) | 2.4:1 | ✕ NUNCA como texto o ícono: es solo fondo |
 
+### Estados: el éxito no es verde
+
+**FUCAI no celebra con color; colorea lo que pide atención.**
+
+| Estado | Token | Ícono | Etiqueta | Claro | Oscuro |
+|--------|-------|-------|----------|-------|--------|
+| Aprobado / Completo | `state.success` | check | «Aprobado» | `#000000` | `#EDE8D3` |
+| Pendiente / En preparación | `state.pending` | reloj | «Pendiente» | `#666666` | `#999999` |
+| Requiere atención | `state.attention` | triángulo | «Revisar» | `#E94513` | `#F4A28A` |
+| Rechazado / Vencido | `state.critical` | círculo con aspa | «Rechazado» | `#C13A10` | `#E94513` |
+
+El verde es el candidato universal para «aprobado» y aun así no entra: es
+**exclusivo de territorio** por regla del Manual v1.1, y en las apps de FUCAI
+ambas cosas conviven —un módulo de chagras tiene registros territoriales *y*
+registros aprobados—. Si el verde significa las dos cosas, deja de significar
+cualquiera. No cuesta nada, porque el estado ya debía llevar forma y palabra por
+accesibilidad.
+
+Tres reglas: **forma + palabra siempre** · **el color va en el ícono** (la
+etiqueta en `text.body`, porque el naranja sobre blanco da 3.9:1 y el cuerpo
+exige 4.5:1) · **sin rojo ni azul genéricos**. Lo verifica `[B11]`, que falla si
+un estado se tiñe de verde en cualquier tema.
+
 ### Reglas duras de superficie
 
 El **fondo siempre es blanco** (la calidez va en banda arena, nunca en fondo naranja

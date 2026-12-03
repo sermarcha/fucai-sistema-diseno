@@ -6,7 +6,7 @@ description: "Apply FUCAI institutional branding (design philosophy, colors, typ
 # FUCAI Institutional Branding
 
 Single source of truth for everything produced for **Fundación Caminos de Identidad (FUCAI)**, aligned to *Manual de Identidad Visual v1.1 (abril 2026)*.
-**Version 3.3** (modular: lean overview + `references/` + executable `scripts/`; web y AppSheet como referencias propias; sincronizado 2026-12 con el sistema de diseño v1.9.0: escala tipográfica de pantalla derivada por fórmula con H1–H6 y paso display, espaciado de pantalla en px, radios nombrados por su uso, anillo de foco negro verificado contra todas las superficies, y ventana de serie de las rampas en modo claro y oscuro).
+**Version 3.3** (modular: lean overview + `references/` + executable `scripts/`; web y AppSheet como referencias propias; sincronizado 2026-12 con el sistema de diseño v1.9.0: escala tipográfica de pantalla derivada por fórmula con H1–H6 y paso display, espaciado de pantalla en px, radios nombrados por su uso, anillo de foco negro verificado contra todas las superficies, ventana de serie de las rampas en modo claro y oscuro, y colores de estado — con el éxito en negro, no en verde).
 
 > Firma: *Nuestro centro es la periferia* · www.fucaicolombia.org · comunicaciones@fucaicolombia.org · NIT 800.173.574-1
 
@@ -76,6 +76,18 @@ La escala de pantalla **se deriva**: `px = redondeo(16 × 1,25^paso)`, al entero
 - **Profundidad:** por defecto sin sombra. Una sola elevación sutil, en gris, nunca de color.
 - **Un solo breakpoint propio:** por debajo de 640 px, todo a una columna.
 - **Series de datos:** sobre fondo claro, los pasos 1–3 de la rampa; sobre fondo oscuro, hasta el 6. El paso 7 nunca es serie. El negro nunca es serie.
+
+## Estados exprés (detalle en `references/color-system.md`)
+**El éxito NO es verde.** El verde es exclusivo de territorio, y en las apps de FUCAI ambas cosas conviven. El principio: **FUCAI no celebra con color; colorea lo que pide atención.**
+
+| Estado | Ícono | Etiqueta | Color |
+|--------|-------|----------|-------|
+| Aprobado / Completo | check | «Aprobado» | Negro `#000000` |
+| Pendiente / En preparación | reloj | «Pendiente» | Gris `#666666` |
+| Requiere atención | triángulo | «Revisar» | Naranja `#E94513` |
+| Rechazado / Vencido | círculo con aspa | «Rechazado» | Naranja oscuro `#C13A10` |
+
+Siempre **forma + palabra**, nunca solo color. El color va en el **ícono**: la etiqueta se escribe en negro, porque el naranja sobre blanco (3.9:1) no alcanza el 4.5:1 del texto de cuerpo. Sin rojo ni azul genéricos: lo grave se dice con el tono cálido más oscuro.
 
 ## Logo
 `assets/logo_naranja.png` (fondos claros) · `assets/logo_blanco.png` (fondos oscuros/color). Unidad indivisible, proporción 2:1, escalar proporcionalmente. Encabezado ≈4 cm. Nunca deformar, rotar, recolorear (solo naranja o blanco) ni añadir efectos. Espacio de respeto = altura de la "F".

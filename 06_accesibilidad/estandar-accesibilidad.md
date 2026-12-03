@@ -49,6 +49,13 @@ oscuro hasta lograr ≥ 4.5:1.
 Nunca transmitir información, estado o categoría **únicamente** con color: añadir
 siempre etiqueta, ícono o forma (aplica a datos, formularios y estados de UI).
 
+En los estados de interfaz esto dejó de ser una recomendación: los cuatro
+`state.*` declaran **forma y palabra** en `02_identidad-visual/color.md`, y
+`[B11]` en `scripts/build-skill.js` falla si alguno deja de declararlas. El color
+de estado vive en el **ícono**, no en la etiqueta: la etiqueta va siempre en
+`text.body`, porque `state.attention` (naranja) da 3.9:1 sobre blanco —suficiente
+para un componente no textual, insuficiente para texto de cuerpo—.
+
 ## Foco y teclado (web/AppSheet)
 
 - **Foco visible** en toda la navegación por teclado (indicador con contraste ≥ 3:1).

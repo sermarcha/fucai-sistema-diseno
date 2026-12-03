@@ -44,6 +44,18 @@ plantillas de Office salen byte a byte idénticas.
   `card.md`, que ofrecía «4 u 8 px» sin criterio.
 - **Tokens de anillo de foco** (`focus.ring.color/width/offset/style`), con el
   color de cada tema en `temas/*.json`.
+- **Colores de estado** (`state.success`, `.pending`, `.attention`, `.critical`),
+  con su equivalente invertido en el tema oscuro. Cierra el último vacío que
+  bloqueaba la Entrega B. La paleta **no gana ningún color**: los cuatro
+  referencian primitivos existentes, así que el rojo y el azul genéricos siguen
+  fuera.
+  **El éxito no es verde**, y es la decisión que importa. El verde es exclusivo
+  de territorio por regla del Manual v1.1, y en las apps de FUCAI ambas cosas
+  conviven —un módulo de chagras tiene registros territoriales *y* registros
+  aprobados—, así que teñir de verde un «aprobado» volvería ambiguo el color. El
+  éxito se afirma en negro con un check. El principio: **FUCAI no celebra con
+  color; colorea lo que pide atención**. Y no cuesta nada, porque el estado ya
+  debía comunicarse con forma y palabra por accesibilidad.
 - **Ventana de serie de las rampas, por tema** (`02_identidad-visual/color.md`).
   Cierra «data-viz en oscuro» (§3) con un hallazgo: **las rampas no necesitan
   valores distintos en oscuro**; lo que cambia es cuántos pasos pueden llevar una
@@ -53,13 +65,16 @@ plantillas de Office salen byte a byte idénticas.
 - **`scripts/check-parity.py`**: compara clave por clave lo que resuelve el
   cargador de Node contra el de Python. Sin esto, una diferencia de redondeo
   entre lenguajes produciría tamaños distintos según quién genere la pieza.
-- **Cinco verificaciones nuevas en `build-skill.js`**, todas en CI: **[B6]**
+- **Seis verificaciones nuevas en `build-skill.js`**, todas en CI: **[B6]**
   escala derivada (ningún rol < 12 px, cuerpo = base, hay paso display) y scope
   por plataforma (px/rem bajo `.web`, pt fuera; lista cerrada de grupos de primer
   nivel) · **[B7]** cadena de la taxonomía (ningún hex fuera de `color.*`; cada
   nivel referencia al que le toca) · **[B8]** ventana de serie recalculada desde
   tokens y temas · **[B9]** los generadores de impresión no consumen grupos de
-  pantalla · **[B10]** matriz de contraste del anillo de foco (28 pares).
+  pantalla · **[B10]** matriz de contraste del anillo de foco (28 pares) · **[B11]** colores de
+  estado: ningún estado es verde en ningún tema, cada uno alcanza 3:1 contra el
+  lienzo de su tema, y todos declaran forma y palabra —la versión verificable de
+  «el estado nunca se comunica solo con color»—.
 - **Bloque de modo oscuro en el specimen**, renderizado desde `temas/oscuro.json`:
   el primer consumidor programático que tienen los archivos de tema.
 - **`BLOQUE 0` en `fucai-custom.css`**: `:root` de custom properties generado
@@ -89,8 +104,9 @@ plantillas de Office salen byte a byte idénticas.
   por uso, anillo de foco y ventana de serie en `SKILL.md`, `references/web.md`,
   `typography-layout.md`, `color-system.md` y `appsheet.md`.
 - **`analisis-de-vacios.md`**: la entrada «Sin CI» de §7 llevaba meses en rojo sin
-  serlo. Los **colores de estado** suben de prioridad media a **alta**: bloquean
-  las sombras internas de estado y el registro de íconos de estado.
+  serlo. Los **colores de estado** quedan resueltos y retirados de la tabla de
+  prioridades. Las sombras internas de estado siguen fuera, pero ya no por falta
+  de tokens: por falta de consumidor.
 - CI: paridad de cargadores, verificación de que nada generado quedó sin
   commitear, specimen de humo y QA de la plantilla `.docx`.
 
@@ -101,7 +117,7 @@ siendo los primitivos, y los nombres por uso son alias que apuntan a ellos.
 
 ### Decisiones abiertas
 
-Cinco `[POR CONFIRMAR]` nuevos en `07_gobernanza/analisis-de-vacios.md` §9, todos
+Ya **no** queda ninguna que bloquee trabajo. Cinco `[POR CONFIRMAR]` nuevos en `07_gobernanza/analisis-de-vacios.md` §9, todos
 sobre el sitio en vivo (fuera del alcance de este cambio): fuente del cuerpo en
 web, interlineado de los títulos grandes, la sombra naranja del botón, el
 `font-size: 11.5px` de `bloque-cifras.html` y su `border-radius: 6px`.

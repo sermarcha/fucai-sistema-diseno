@@ -80,9 +80,10 @@ const GEN_TARGETS = [
   "02_identidad-visual/forma-y-profundidad.md",
   "02_identidad-visual/movimiento.md",
   "06_accesibilidad/estandar-accesibilidad.md",
+  "04_componentes/appsheet/patrones.md",
 ];
 const GEN_RE = /\[GEN\][^\n]*tokens\.json/;
-const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|dataviz|radius|elevation|motion|focus)\.[A-Za-z0-9_.\-]+)`/g;
+const TOKEN_REF = /`((?:color|surface|brand|accent|text|font|space|layout|docx|pptx|appsheet|dataviz|radius|elevation|motion|focus|state)\.[A-Za-z0-9_.\-]+)`/g;
 
 function checkGenTables() {
   const issues = [];
@@ -250,7 +251,7 @@ const MIN_ROLE_PX = 12;
 const TOP_LEVEL_GROUPS = [
   // nivel 1/2 — categorías de valor
   "color", "surface", "brand", "accent", "text", "font", "space", "layout",
-  "dataviz", "radius", "elevation", "motion", "focus",
+  "dataviz", "radius", "elevation", "motion", "focus", "state",
   // nivel 3 — contratos de plataforma (lista cerrada)
   "docx", "pptx", "appsheet", "email",
 ];
@@ -412,6 +413,78 @@ function checkWebCss() {
     }
   }
   return { issues, filesChecked, hexChecked, regionsChecked };
+}
+
+/* ============ [B11] colores de estado: la regla del verde, mecanica ======== */
+// Los `state.*` llevan dentro una decision de marca que, escrita solo en prosa,
+// alguien revertiria en seis meses sin darse cuenta: **el exito NO es verde**.
+// El verde es exclusivo de territorio por regla del Manual v1.1, y tenir de verde
+// un "aprobado" volveria ambiguo el color en las apps donde ambas cosas conviven.
+// Aqui esa regla deja de depender de la buena memoria.
+//
+// Tres comprobaciones:
+//   1. Ningun `state.*` resuelve a un verde de la paleta, en ningun tema.
+//   2. Cada estado alcanza >= 3:1 contra la superficie de pagina de su tema
+//      (umbral de componente no textual: el color vive en el icono).
+//   3. La tabla de estados declara FORMA y PALABRA para cada uno. Es la version
+//      verificable de "el estado nunca se comunica solo con color".
+const STATE_MIN = 3.0;
+function greenPrimitives() {
+  return new Set(Object.keys(T.leaves)
+    .filter((k) => /^color\.verde/.test(k))
+    .map((k) => String(T.resolve(T.leaves[k])).toUpperCase()));
+}
+function checkStates() {
+  const issues = [];
+  const greens = greenPrimitives();
+  const keys = Object.keys(T.leaves).filter((k) => k.startsWith("state.")).sort();
+  let pairsChecked = 0;
+  if (!keys.length) return { issues: ["tokens.json: no hay ningún `state.*`"], pairsChecked, keys };
+
+  // 1 y 2 sobre la base
+  const white = String(T.resolve(T.leaves["surface.page.web"]));
+  for (const k of keys) {
+    const v = String(T.resolve(T.leaves[k])).toUpperCase();
+    if (greens.has(v))
+      issues.push("`" + k + "` = " + v + ": un color de estado NUNCA es verde — el verde es exclusivo de territorio (Manual v1.1)");
+    pairsChecked++;
+    const c = contrast(v, white);
+    if (c < STATE_MIN)
+      issues.push("`" + k + "` sobre el lienzo claro: " + fmtRatio(c) + ", por debajo de " + STATE_MIN + ":1");
+  }
+
+  // 1 y 2 en cada tema
+  for (const [theme, surface] of Object.entries(themeSurfaces())) {
+    const t = JSON.parse(fs.readFileSync(path.join(THEME_DIR, theme + ".json"), "utf8"));
+    for (const k of keys) {
+      const leaf = k.split(".")[1];
+      const v = t.state && t.state[leaf] && t.state[leaf].$value;
+      if (!v) { issues.push("temas/" + theme + ".json: falta state." + leaf); continue; }
+      const hex = String(v).toUpperCase();
+      if (greens.has(hex))
+        issues.push("temas/" + theme + ".json: state." + leaf + " = " + hex + " es verde — el verde es exclusivo de territorio");
+      pairsChecked++;
+      const c = contrast(hex, surface);
+      if (c < STATE_MIN)
+        issues.push("temas/" + theme + ".json: state." + leaf + " (" + hex + ") sobre su lienzo " + surface +
+          " da " + fmtRatio(c) + ", por debajo de " + STATE_MIN + ":1");
+    }
+  }
+
+  // 3. forma y palabra declaradas: "nunca solo color", verificable
+  const rel = "02_identidad-visual/color.md";
+  const block = (fs.readFileSync(path.join(ROOT, rel), "utf8").split("[B11] estados")[1] || "");
+  if (!block) issues.push(rel + ": falta la tabla [B11] de estados");
+  else for (const k of keys) {
+    const row = block.split("\n").find((l) => l.includes("`" + k + "`"));
+    if (!row) { issues.push(rel + ": `" + k + "` no aparece en la tabla de estados"); continue; }
+    const cells = row.split("|").map((c) => c.trim());
+    // columnas: | Estado | Token | Forma (ícono) | Palabra | Color | …
+    const forma = cells[3] || "", palabra = cells[4] || "";
+    if (!forma || forma === "—") issues.push(rel + ": `" + k + "` no declara FORMA (ícono); el estado no puede comunicarse solo con color");
+    if (!palabra || palabra === "—") issues.push(rel + ": `" + k + "` no declara PALABRA (etiqueta); el estado no puede comunicarse solo con color");
+  }
+  return { issues, pairsChecked, keys };
 }
 
 /* ========== [B10] matriz de contraste del anillo de foco =================== */
@@ -617,7 +690,7 @@ function checkRampSeries() {
 //      pasan por un semantico. Excepcion documentada: `dataviz.ramp.*`, donde cada
 //      paso referencia un primitivo a proposito (taxonomia.md).
 //   4. Todo alias resuelve: ninguna referencia rota ni ciclica.
-const SEMANTIC_GROUPS = ["surface", "brand", "accent", "text"];
+const SEMANTIC_GROUPS = ["surface", "brand", "accent", "text", "state"];
 const COMPONENT_GROUPS = ["docx", "pptx", "appsheet", "email"];
 const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const REF_RE = /^\{([^}]+)\}$/;
@@ -859,7 +932,14 @@ function main() {
   if (rf.issues.length) rf.issues.forEach((i) => console.log("    \u2717 " + i));
   else console.log("    \u2713 el anillo alcanza el umbral en toda superficie donde se usa");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues, rp.issues, rf.issues);
+  console.log("\n[B11] Colores de estado (el éxito no es verde; nunca solo color):");
+  const rst = checkStates();
+  console.log("    estados: " + rst.keys.length + " | comprobaciones de color: " + rst.pairsChecked +
+    " (ningún verde, >= " + STATE_MIN + ":1 contra el lienzo de cada tema, forma y palabra declaradas)");
+  if (rst.issues.length) rst.issues.forEach((i) => console.log("    \u2717 " + i));
+  else console.log("    \u2713 ningún estado se tiñe de verde y todos declaran forma y palabra");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues, rr.issues, rp.issues, rf.issues, rst.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -877,4 +957,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, checkScreenScope, checkFocusRing, squarespaceRootBlock, writeSquarespaceRoot, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, checkRampSeries, seriesWindow, checkScreenScope, checkFocusRing, checkStates, squarespaceRootBlock, writeSquarespaceRoot, emitBundle, GEN_TARGETS };

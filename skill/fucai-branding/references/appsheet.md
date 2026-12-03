@@ -22,6 +22,23 @@ Branding de marca para las apps AppSheet de FUCAI. Para **sintaxis de expresione
 - Logo de la app / ícono de inicio: usa la "F" naranja sobre blanco (coherente con el favicon web). En cabeceras sobre fondo naranja, usa `logo_blanco.png`; sobre fondo claro, `logo_naranja.png`.
 - Mantén el slogan *Nuestro centro es la periferia* en la pantalla "Acerca de" / pie de la app.
 
+## Estados de registro (el patrón más usado)
+
+Aprobaciones, envíos, seguimiento. Se arma con **format rules** por valor de
+columna —ícono + color de texto—, nunca con fondos de fila de color, que rompen
+la proporción 60-25-10-5.
+
+| Estado | Ícono | Etiqueta | Color |
+|--------|-------|----------|-------|
+| Aprobado / Completo | check | «Aprobado» | `#000000` |
+| Pendiente / En preparación | reloj | «Pendiente» | `#666666` |
+| Requiere atención | triángulo | «Revisar» | `#E94513` |
+| Rechazado / Vencido | círculo con aspa | «Rechazado» | `#C13A10` |
+
+**El éxito no es verde**, y en AppSheet es donde más importa: un módulo de chagras
+tiene registros territoriales y registros aprobados, y el verde ya significa
+territorio. El color va en el ícono; la etiqueta, en negro.
+
 ## Maquetación: lo que AppSheet decide por ti
 AppSheet **no expone breakpoints**. El número de columnas lo decide el ancho de pantalla del dispositivo; lo único configurable es el **ancho de columna** (`Default` / `Narrow` / `Wide`) y, en vistas de detalle, un diseño multicolumna de **máximo 3 columnas** en escritorio. No intentes imponer una grilla: no hay dónde.
 

@@ -29,6 +29,13 @@
     "caption": { "$value": "#333333" },
     "footer":  { "$value": "#666666" }
   },
+  "state": {
+    "$type": "color",
+    "success":   { "$value": "#000000" },
+    "pending":   { "$value": "#666666" },
+    "attention": { "$value": "#E94513" },
+    "critical":  { "$value": "#C13A10" }
+  },
   "focus": {
     "$type": "color",
     "ring": { "color": { "$value": "#000000" } }

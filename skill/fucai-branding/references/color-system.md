@@ -61,6 +61,29 @@ Una serie → rampa naranja. Serie de territorio → rampa verde. Ejes/líneas/e
 
 Reglas: sin azul/rojo/morado/amarillo; máx. 3 tonos por gráfico sin justificación; tonos claros nunca como serie principal; negro nunca como serie; sin degradados en barras/sectores; resalta un dato clave en `#E94513` y atenúa el resto a `#CCCCCC`.
 
+## Estados: el éxito no es verde
+
+**FUCAI no celebra con color; colorea lo que pide atención.**
+
+| Estado | Token | Ícono | Etiqueta | Claro | Oscuro |
+|--------|-------|-------|----------|-------|--------|
+| Aprobado / Completo / Enviado | `state.success` | check | «Aprobado» | `#000000` | `#EDE8D3` |
+| Pendiente / En preparación | `state.pending` | reloj | «Pendiente» | `#666666` | `#999999` |
+| Requiere atención / Vence pronto | `state.attention` | triángulo | «Revisar» | `#E94513` | `#F4A28A` |
+| Rechazado / Vencido | `state.critical` | círculo con aspa | «Rechazado» | `#C13A10` | `#E94513` |
+
+Por qué el éxito **no** es verde, aunque sea la convención universal: el verde es
+exclusivo de territorio por regla del Manual v1.1, y en las apps de FUCAI ambas
+cosas conviven —un módulo de chagras tiene registros territoriales *y* registros
+aprobados—. Si el verde significa las dos cosas, deja de significar cualquiera. Y
+no cuesta nada, porque el estado ya debía llevar forma y palabra por
+accesibilidad: un check negro junto a «Aprobado» se lee perfectamente.
+
+Tres reglas que acompañan: **forma + palabra siempre**; **el color va en el
+ícono** (la etiqueta se escribe en negro, porque el naranja sobre blanco da
+3.9:1 y el cuerpo exige 4.5:1); y **sin rojo ni azul genéricos** — lo grave se
+dice con el tono cálido más oscuro de la paleta.
+
 ## Qué pasos de la rampa pueden llevar una serie
 
 La rampa tiene siete pasos, pero **no los siete sirven para una serie**: un paso

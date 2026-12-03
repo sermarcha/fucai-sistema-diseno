@@ -90,14 +90,76 @@ información solo por color.
 - **Naranja de fondo solo en portadas/secciones/cierres de PowerPoint/Slides**
   (`surface.title.pptx`).
 
-## Colores semánticos de estado (éxito / error / alerta)
+## Colores semánticos de estado
 
-> [Pendiente: definir como tokens los colores de estado (éxito/error/alerta) para
-> interfaces. `tokens.json` **no** los define hoy, y la paleta del Manual excluye
-> rojo/azul/morado/amarillo genéricos. Propuesta a validar y luego tokenizar (no
-> oficial): alerta/acento de atención = naranja `brand.primary`; confirmación con
-> verde **solo** si el contexto es territorial; estados neutros con grises de
-> soporte. Acompañar SIEMPRE de ícono/etiqueta, nunca solo color.]
+El principio, antes que la tabla:
+
+> **FUCAI no celebra con color. Colorea lo que pide atención.**
+
+De ahí sale la única decisión difícil de este grupo, y conviene dejarla explicada
+para que nadie la revierta por intuición: **el éxito no es verde.**
+
+### Por qué el éxito no es verde
+
+El verde es el candidato universal para «aprobado», y aun así aquí no entra. Tres
+razones, en orden de peso:
+
+1. **El verde es exclusivo de territorio por regla del Manual v1.1.** No es una
+   preferencia del sistema de diseño: es una regla de marca, repetida en la
+   paleta, en las rampas de datos, en la iconografía y en el skill.
+2. **En las apps de FUCAI las dos cosas conviven.** Un módulo de monitoreo de
+   chagras tiene registros territoriales *y* registros aprobados. Si el verde
+   significa las dos cosas, deja de significar cualquiera de ellas.
+3. **La alternativa no cuesta nada.** El estado se comunica con forma y palabra
+   —es una regla dura de accesibilidad, no un adorno—, así que el color es
+   refuerzo, no mensaje. Un check negro junto a la palabra «Aprobado» se lee
+   perfectamente.
+
+La descartada por completitud: teñir de verde solo los éxitos no territoriales.
+Eso obliga a quien construye una vista a preguntarse de qué habla el registro
+antes de elegir un color, que es exactamente el tipo de criterio humano que el
+sistema de tokens existe para eliminar.
+
+### Los cuatro estados
+
+El color vive en el **ícono**, no en la etiqueta: la etiqueta va siempre en
+`text.body`, porque el naranja sobre blanco da 3.9:1 y no alcanza el 4.5:1 que
+exige el texto de cuerpo. El ícono sí, porque como componente no textual su
+umbral es 3:1.
+
+<!-- [B11] estados calculados desde tokens.json y temas/*.json — los verifica build-skill.js -->
+
+| Estado | Token | Forma (ícono) | Palabra | Color en claro | Color en oscuro |
+|--------|-------|---------------|---------|----------------|-----------------|
+| Aprobado, completo, enviado | `state.success` | check | «Aprobado» · «Completo» · «Enviado» | Negro (21:1) | Arena (17.1:1) |
+| Pendiente, en preparación | `state.pending` | reloj | «Pendiente» · «En preparación» | Gris borde (5.7:1) | Gris medio (7.4:1) |
+| Requiere atención, vence pronto | `state.attention` | triángulo | «Revisar» · «Vence pronto» | Naranja (3.9:1) | Durazno (10.4:1) |
+| Rechazado, vencido, error | `state.critical` | círculo con aspa | «Rechazado» · «Vencido» | Naranja oscuro (5.4:1) | Naranja (5.3:1) |
+
+En modo oscuro la lógica se invierte de forma coherente: el éxito se afirma en el
+color del cuerpo del tema (arena) y **la gravedad crece con la saturación**
+—durazno para atención, naranja para lo crítico—, al revés que en claro, donde
+crece con la oscuridad.
+
+### Reglas duras
+
+1. **El estado nunca se comunica solo con color.** Siempre forma + palabra. No es
+   una recomendación: `[B11]` falla si un estado de la tabla deja de declarar las
+   dos cosas.
+2. **Ningún estado es verde**, en ningún tema. También lo verifica `[B11]`, y por
+   eso esta decisión no depende de que alguien la recuerde dentro de seis meses.
+3. **La etiqueta va en `text.body`.** El color es del ícono.
+4. `state.critical` comparte hex con `accent.hover` y **no es un descuido**: el
+   hover es un estado transitorio de un control bajo el cursor, y esto es un
+   estado persistente de un dato, con su ícono y su palabra. Nunca aparecen en el
+   mismo sitio ni se leen igual. Es la misma frontera que separa el anillo de
+   foco de una sombra de «seleccionado» (ver `forma-y-profundidad.md`).
+5. La paleta **sigue excluyendo** rojo, azul, morado y amarillo genéricos. Lo
+   grave se dice con el tono cálido más oscuro, no con un rojo de semáforo.
+
+> Los íconos concretos de cada estado y su equivalente en AppSheet se definen en
+> el registro semántico de iconografía (Entrega B). Esta tabla fija la **forma**
+> que debe tener cada uno; el archivo `.svg` llega después.
 
 ## Visualización de datos
 

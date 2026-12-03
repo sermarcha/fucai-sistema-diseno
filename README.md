@@ -92,6 +92,7 @@ Lo que verifica `build:skill`, todo calculado desde los tokens:
 | `[B8]` | Qué pasos de cada rampa pueden llevar una serie, por tema |
 | `[B9]` | Los generadores de impresión no consumen grupos de pantalla |
 | `[B10]` | El anillo de foco contra todas las superficies y rellenos |
+| `[B11]` | Los colores de estado: ninguno es verde, y todos declaran forma y palabra |
 
 Fuera del compilador: `check-compat.js` (ningún token se renombra, se borra ni
 cambia de valor) y `check-parity.py` (los dos cargadores resuelven lo mismo).
@@ -113,6 +114,10 @@ uso, tokens de anillo de foco y la ventana de serie de las rampas en claro y
 oscuro. Son ideas tomadas de **Astryx 0.7.17** (Meta, MIT); no es una dependencia.
 Cada regla nueva llegó con la verificación que la hace fallar en CI.
 
+Incluye también los **colores de estado**, con la decisión que los trababa ya
+tomada: **el éxito no es verde**, porque el verde está reservado a territorio y en
+las apps de FUCAI ambas cosas conviven. FUCAI no celebra con color; colorea lo
+que pide atención.
+
 Pendientes y decisiones abiertas: ver `07_gobernanza/analisis-de-vacios.md` y
-`CHANGELOG.md`. El que más bloquea hoy es la definición de los **colores de
-estado**: sin ella no hay sombras de estado ni registro de íconos de estado.
+`CHANGELOG.md`. Ninguna bloquea hoy la siguiente entrega.

@@ -321,6 +321,10 @@
     "value": 4,
     "unit": "pt"
   },
+  "state.attention": "#E94513",
+  "state.critical": "#C13A10",
+  "state.pending": "#666666",
+  "state.success": "#000000",
   "surface.page.docx": "#FFFFFF",
   "surface.page.web": "#FFFFFF",
   "surface.section.pptx": "#EDE8D3",

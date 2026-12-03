@@ -50,6 +50,17 @@ const rampas = ["naranja", "verde", "neutral"].map((n) => [n,
   [1, 2, 3, 4, 5, 6, 7].map((i) => String(T.raw("dataviz.ramp." + n + "." + i)).toUpperCase())]);
 const spaces = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
 
+/* --- estados: forma + palabra + color, nunca solo color ------------------
+ * El exito NO es verde: el verde es exclusivo de territorio (Manual v1.1) y en
+ * las apps de FUCAI ambas cosas conviven. Ver 02_identidad-visual/color.md.
+ */
+const estados = [
+  ["success",   "&#10003;", "Aprobado"],
+  ["pending",   "&#9203;",  "Pendiente"],
+  ["attention", "&#9650;",  "Revisar"],
+  ["critical",  "&#10005;", "Rechazado"],
+];
+
 /* --- tema oscuro: el specimen es su primer consumidor programático --------
  * Hasta ahora ningún script leía 03_tokens/temas/*.json: solo los validaba
  * [B3]. Aquí el modo oscuro se renderiza DESDE el tema, así que un cambio en
@@ -148,6 +159,10 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
   .verde-note { color:${V}; font-weight:bold; }
   .cell.serie { outline:2px solid ${K}; outline-offset:-2px; }
   .rwin { font-size:10px; color:${GT}; width:84px; text-align:right; }
+  .estados { display:flex; flex-wrap:wrap; gap:24px; margin:8px 0 4px; }
+  .est { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .est i { font-style:normal; font-size:18px; line-height:1; }
+  .est code { font-size:10px; color:${GT}; }
   .dark { background:${DARK_PAGE}; color:${dk("text", "body")}; padding:24px; margin-top:12px;
     border-radius:${T.raw("radius.container").value}px; }
   .dark h3 { font-family:'Space Grotesk','Arial Black',sans-serif; color:${dk("text", "heading")};
@@ -186,6 +201,11 @@ sobre negro hay más tonos utilizables que sobre blanco.</p>
   <button class="btn">Conoce nuestro trabajo</button>
   <p style="margin:16px 0 8px"><small>Rampas y su ventana de serie sobre negro:</small></p>
   ${rampas.map(([n, cells]) => rampRowTheme(n, cells, ventanas[n].oscuro)).join("\n  ")}
+  <p style="margin:16px 0 8px"><small>Estados en oscuro — el éxito se afirma en el color
+  del cuerpo del tema y la gravedad crece con la saturación, al revés que en claro:</small></p>
+  <div class="estados">${estados.map(([k, ico, pal]) =>
+    `<span class="est"><i style="color:${dk("state", k)}">${ico}</i>
+     <span>${pal}</span></span>`).join("\n  ")}</div>
   <p style="margin:12px 0 0"><small>Verde: arranca en el paso 2 porque
   ${hex("color.verde-oscuro")} queda en ${ratio(hex("color.verde-oscuro"), DARK_PAGE)} contra el negro.
   Neutral: arranca en el paso 3 por la misma razón.</small></p>
@@ -209,6 +229,19 @@ el negro alcanza ≥ 3:1 contra las ocho superficies claras. Matriz completa en
 <button class="btn sec">Súmate</button>
 <p class="softbox">Caja suave sobre durazno: siempre con texto oscuro (${ratio(hex("color.durazno"), K)}).
 El durazno nunca es color de texto sobre claro (${ratio(hex("color.durazno"), B)} con blanco).</p>
+
+<h2>Estados (el éxito no es verde)</h2>
+<p>El color vive en el <strong>ícono</strong>; la etiqueta va siempre en negro, porque
+el naranja sobre blanco da ${ratio(N, B)} y no alcanza el 4.5:1 del texto de cuerpo.
+Forma y palabra son obligatorias: el estado nunca se comunica solo con color.</p>
+<div class="estados">${estados.map(([k, ico, pal]) =>
+  `<span class="est"><i style="color:${hex("state." + k)}">${ico}</i>
+   <span>${pal}</span><code>state.${k}</code></span>`).join("\n")}</div>
+<p style="font-size:12px;color:${GT}">
+<strong>El verde no aparece aquí a propósito.</strong> Es exclusivo de territorio por
+regla del Manual v1.1, y en un módulo de chagras conviven registros territoriales y
+registros aprobados: si el verde significa las dos cosas, deja de significar cualquiera.
+FUCAI no celebra con color — colorea lo que pide atención. Lo verifica <code>[B11]</code>.</p>
 
 <h2>Tabla FUCAI (solo filetes horizontales)</h2>
 <table><tr><th>Territorio</th><th>Comunidades</th><th>Monto (COP)</th></tr>
