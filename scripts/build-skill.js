@@ -289,11 +289,14 @@ function checkScaleAndScope() {
     const top = k.split(".")[0];
     if (!TOP_LEVEL_GROUPS.includes(top))
       issues.push("tokens.json: grupo de primer nivel `" + top + "` fuera de la lista cerrada de la taxonomía");
-    if (!/^(font\.size|space)\./.test(k)) continue;
+    if (!/^(font\.size|space|layout\.breakpoint)\./.test(k)) continue;
     const v = deep(T.flat[k]);
     if (!isObj(v) || !("unit" in v)) continue;
     leavesChecked++;
-    const isWeb = k.startsWith("font.size.web.") || k.startsWith("space.web.");
+    // `layout.breakpoint.*` solo existe en pantalla, como radius/elevation/motion:
+    // no lleva segmento de plataforma, pero su unidad sí es de pantalla.
+    const isWeb = k.startsWith("font.size.web.") || k.startsWith("space.web.") ||
+      k.startsWith("layout.breakpoint.");
     const want = isWeb ? WEB_UNITS : PRINT_UNITS;
     if (!want.includes(v.unit))
       issues.push("tokens.json: `" + k + "` está en " + v.unit + " y el scope " +
@@ -350,7 +353,9 @@ function emitBundle(outDir) {
   // Escala de pantalla: derivada de font.scale, no almacenada en tokens.json.
   const sizeVars = pick("font.size.web.").map((k) => cssVar("font-size-" + k.split(".")[3], T.flat[k]));
   const lhVars = pick("font.lineHeight.web.").map((k) => cssVar("line-height-" + k.split(".")[3], T.flat[k]));
-  const spaceVars = pick("space.").map((k) => cssVar("space-" + k.split(".")[1], T.flat[k]));
+  // space.* (pt, impresión) y space.web.* (px, pantalla) conviven: el nombre de la
+  // variable conserva el scope, porque 16 pt y 16 px NO son lo mismo.
+  const spaceVars = pick("space.").map((k) => cssVar("space-" + k.split(".").slice(1).join("-"), T.flat[k]));
   const cssOut = [
     "/* FUCAI — variables CSS generadas desde 03_tokens/tokens.json. NO editar a mano. */",
     "/* " + (meta.org || "FUCAI") + " · " + (meta.slogan || "") + " */",
