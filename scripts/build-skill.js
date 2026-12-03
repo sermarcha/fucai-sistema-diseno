@@ -465,6 +465,74 @@ function checkSocialDocs() {
   return { issues, filesChecked, pairsChecked, exentos };
 }
 
+/* ===== [B14] el espejo del skill no contradice a su documento fuente ====== */
+// `skill/fucai-branding/` es un ESPEJO de la autoridad de marca, no una segunda
+// fuente. Pero un espejo que se edita a mano se desincroniza, y en este
+// repositorio ya pasó: `references/subbrands.md` sigue diciendo que Tienda FUCAI
+// usa «subpaleta extendida (terracota, ocre…)», cuando `03_tokens/taxonomia.md`
+// registra que esa subpaleta SE DESCARTÓ por decisión del dueño de marca en
+// 2026-06. Nadie lo vio durante meses porque nada lo miraba.
+//
+// Esto lo mira. Por cada par (documento fuente, espejo en el skill) se declaran
+// las FRASES INVARIANTES: reglas duras que, si están en uno, tienen que estar en
+// el otro. Si alguien edita un lado y olvida el otro, el build falla y dice cuál.
+//
+// No es un diff: los dos documentos tienen registros distintos a propósito —el
+// de la capa 02 narra y el del skill resume—. Lo que no pueden es contradecirse
+// en la regla.
+const ESPEJOS = [
+  {
+    fuente: "02_identidad-visual/fotografia.md",
+    espejo: "skill/fucai-branding/references/photography.md",
+    frases: [
+      "banco de imágenes autorizado",
+      "chequeo de selección",
+      "nunca para que diga otra cosa",
+      "la lengua en que la persona piensa",
+      "geolocalización en los metadatos",
+    ],
+  },
+  {
+    fuente: "04_componentes/social/carrusel.md",
+    espejo: "skill/fucai-branding/references/canva.md",
+    frases: [
+      "imágenes generadas por ia",
+      "verde solo territorio",
+      "social.formato.vertical",
+    ],
+  },
+];
+// Normaliza para comparar REGLAS, no formato: sin énfasis de markdown, sin
+// acentos de teclado distintos, espacios colapsados, todo en minúscula.
+const plano = (s) => String(s)
+  .toLowerCase()
+  .replace(/[*_`]/g, "")
+  .replace(/\s+/g, " ");
+
+function checkEspejos() {
+  const issues = [];
+  let paresChecked = 0, frasesChecked = 0;
+  for (const e of ESPEJOS) {
+    const pf = path.join(ROOT, e.fuente), pe = path.join(ROOT, e.espejo);
+    if (!fs.existsSync(pf)) { issues.push(e.fuente + ": ARCHIVO FALTANTE (documento fuente)"); continue; }
+    if (!fs.existsSync(pe)) { issues.push(e.espejo + ": ARCHIVO FALTANTE (espejo del skill)"); continue; }
+    paresChecked++;
+    const sf = plano(fs.readFileSync(pf, "utf8")), se = plano(fs.readFileSync(pe, "utf8"));
+    for (const frase of e.frases) {
+      frasesChecked++;
+      const f = plano(frase);
+      const enFuente = sf.includes(f), enEspejo = se.includes(f);
+      if (enFuente && !enEspejo)
+        issues.push(e.espejo + ': le falta la regla "' + frase + '", que sí está en ' + e.fuente + " (el espejo se quedó atrás)");
+      else if (!enFuente && enEspejo)
+        issues.push(e.fuente + ': le falta la regla "' + frase + '", que sí está en ' + e.espejo + " (el espejo se adelantó: la fuente manda)");
+      else if (!enFuente && !enEspejo)
+        issues.push('la regla "' + frase + '" ya no está en ninguno de los dos — si se retiró a propósito, quítala de ESPEJOS en build-skill.js');
+    }
+  }
+  return { issues, paresChecked, frasesChecked };
+}
+
 /* ===================== [A] emitir el paquete dist/skill =================== */
 function section(md, title) { // extrae "## title" hasta el próximo "## "
   const re = new RegExp("(^|\\n)## " + title + "[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)");
@@ -645,7 +713,14 @@ function main() {
   if (rs.issues.length) rs.issues.forEach((i) => console.log("    ✗ " + i));
   else console.log("    ✓ ninguna medida escrita a mano; todo lienzo citado existe");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues, rf.issues, rs.issues);
+  console.log("");
+  console.log("[B14] Espejo del skill vs documento fuente:");
+  const re_ = checkEspejos();
+  console.log("    pares verificados: " + re_.paresChecked + " | reglas invariantes: " + re_.frasesChecked);
+  if (re_.issues.length) re_.issues.forEach((i) => console.log("    ✗ " + i));
+  else console.log("    ✓ el espejo del skill no contradice a su fuente");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues, rf.issues, rs.issues, re_.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -661,4 +736,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, checkSocialFormats, checkSocialDocs, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, checkSocialFormats, checkSocialDocs, checkEspejos, emitBundle, GEN_TARGETS };
