@@ -15,6 +15,10 @@
  * - SZ: tamaños tipográficos en MEDIOS PUNTOS (pt × 2), como los espera docx.
  * - PT: tamaños tipográficos en puntos.
  * - twips(pt): convierte puntos a veinteavos (docx spacing).
+ * - WEB: escala tipográfica de PANTALLA derivada de font.scale — { step, px,
+ *        rem, lineHeight, basePx, ratio }. Los tamaños no se guardan en
+ *        tokens.json: se calculan aquí y se publican en `flat` como
+ *        font.size.web.*. Su espejo en Python es lib/tokens.py.
  * - raw(path): valor resuelto de cualquier token por su ruta.
  */
 const fs = require("fs");
@@ -86,6 +90,43 @@ const twips = (pt) => Math.round(pt * 20);
 const flat = {};
 for (const k of Object.keys(leaves)) flat[k] = resolve(leaves[k]);
 
+/* --- Escala tipográfica WEB derivada por fórmula (font.scale) ---------------
+ * tokens.json guarda SOLO base, razón y el mapa rol → paso; los tamaños se
+ * derivan aquí y se exponen como font.size.web.* en `flat`, para que las tablas
+ * [GEN], el CSS y el specimen los consuman como cualquier otro token. No se
+ * materializan en tokens.json (no hay duplicados que puedan desincronizarse);
+ * sí quedan materializados en dist/ (tokens.flat.json y tokens.css) al construir.
+ * Regla de redondeo: entero más cercano en px; el rem es px ÷ base.
+ * Patrón tomado de Astryx 0.7.17 (MIT).
+ */
+const SCALE_BASE_PX = resolve(leaves["font.scale.base"]).value;
+const SCALE_RATIO = resolve(leaves["font.scale.ratio"]);
+const scalePx = (step) => Math.round(SCALE_BASE_PX * Math.pow(SCALE_RATIO, step));
+const scaleRem = (step) => scalePx(step) / SCALE_BASE_PX;
+
+const WEB_STEP = {}, WEB_PX = {}, WEB_REM = {};
+for (const k of Object.keys(leaves)) {
+  if (!k.startsWith("font.scale.step.")) continue;
+  const role = k.slice("font.scale.step.".length);
+  const step = resolve(leaves[k]);
+  WEB_STEP[role] = step;
+  WEB_PX[role] = scalePx(step);
+  WEB_REM[role] = scaleRem(step);
+  flat["font.size.web." + role] = { value: WEB_PX[role], unit: "px" };
+}
+
+// Interlineado web por tramos: < 20 px → body · 20–31 px → heading · ≥ 32 px → display.
+const LH_BODY = resolve(leaves["font.lineHeight.web.body"]);
+const LH_HEADING = resolve(leaves["font.lineHeight.web.heading"]);
+const LH_DISPLAY = resolve(leaves["font.lineHeight.web.display"]);
+function webLineHeight(px) {
+  if (px >= 32) return LH_DISPLAY;
+  if (px >= 20) return LH_HEADING;
+  return LH_BODY;
+}
+const WEB_LH = Object.fromEntries(Object.keys(WEB_PX).map((r) => [r, webLineHeight(WEB_PX[r])]));
+const WEB = { step: WEB_STEP, px: WEB_PX, rem: WEB_REM, lineHeight: WEB_LH, basePx: SCALE_BASE_PX, ratio: SCALE_RATIO };
+
 // Rampas de visualización de datos (dataviz.ramp.*) — arrays ordenados de HEX sin '#'.
 function ramp(name) {
   return Object.keys(leaves)
@@ -96,4 +137,4 @@ function ramp(name) {
 const RAMP = { orange: ramp("naranja"), green: ramp("verde"), neutral: ramp("neutral") };
 const RAMP_ORANGE = RAMP.orange, RAMP_GREEN = RAMP.green, RAMP_NEUTRAL = RAMP.neutral;
 
-module.exports = { C, FONT, SZ, PT, twips, raw, hex, resolve, leaves, flat, RAMP, RAMP_ORANGE, RAMP_GREEN, RAMP_NEUTRAL, tokensPath: TOKENS_PATH, meta: tokens.$meta };
+module.exports = { C, FONT, SZ, PT, twips, raw, hex, resolve, leaves, flat, WEB, scalePx, scaleRem, webLineHeight, RAMP, RAMP_ORANGE, RAMP_GREEN, RAMP_NEUTRAL, tokensPath: TOKENS_PATH, meta: tokens.$meta };

@@ -38,5 +38,8 @@ jobs:
       - name: Verificar tablas [GEN] vs tokens (build-skill)
         run: node scripts/build-skill.js
 
+      - name: Paridad entre lib/tokens.js y lib/tokens.py
+        run: npm run tokens:parity
+
       - name: Empaquetar skill (humo)
         run: node scripts/build-skill.js --package

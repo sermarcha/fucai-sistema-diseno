@@ -42,6 +42,10 @@ function deep(v) {
 function display(v) {
   v = deep(v);
   if (typeof v === "string") return v.startsWith("#") ? v.toUpperCase() : v;
+  // Números sin unidad (pesos, interlineados, razón de la escala, tracking).
+  // Antes caían en el `return null` de abajo y NO se verificaban: las filas de
+  // font.weight.*, font.lineHeight.* y font.tracking.* podían derivar en silencio.
+  if (typeof v === "number") return String(v);
   if (Array.isArray(v)) return v.join(", ");
   if (isObj(v) && "value" in v && "unit" in v) return v.value + " " + v.unit;
   return null; // compuesto (p. ej. sombra): no se verifica como celda simple
@@ -219,6 +223,85 @@ function checkThemes() {
   return { issues, themesChecked: names.length };
 }
 
+/* ===== [B6] escala web derivada + regla de scope por plataforma =========== */
+// Dos reglas nuevas que, si solo vivieran en prosa, no contarían como hechas:
+//
+//  (1) ESCALA DERIVADA — los tamaños de pantalla salen de font.scale (base,
+//      razón y mapa rol → paso), no se escriben a mano. Restricciones de FUCAI:
+//      ningún rol por debajo de 12 px, el cuerpo web es exactamente la base, y
+//      existe al menos un paso `display` por encima de H1 para el hero. Que la
+//      TABLA coincida con la fórmula ya lo garantiza [GEN], porque los tamaños
+//      derivados viven en el mapa plano como cualquier otro token; aquí se
+//      verifica además que ningún rol se quede fuera de la tabla.
+//
+//  (2) SCOPE POR PLATAFORMA — el segmento de plataforma va inmediatamente antes
+//      de lo que ramifica: de sufijo si acota una hoja (`surface.page.web`), de
+//      infijo si acota una subescala entera (`font.size.web.h1`, `space.web.md`).
+//      Los contratos de nivel 3 conservan su espacio de nombres de primer nivel,
+//      y esa lista es CERRADA. Consecuencia verificable: lo que está bajo
+//      `.web` se mide en px/rem y lo que no, en pt (regla 3: la impresión no
+//      cambia). Ver 03_tokens/taxonomia.md.
+const MIN_ROLE_PX = 12;
+const TOP_LEVEL_GROUPS = [
+  // nivel 1/2 — categorías de valor
+  "color", "surface", "brand", "accent", "text", "font", "space", "layout",
+  "dataviz", "radius", "elevation", "motion",
+  // nivel 3 — contratos de plataforma (lista cerrada)
+  "docx", "pptx", "appsheet", "email",
+];
+const WEB_UNITS = ["px", "rem"];
+const PRINT_UNITS = ["pt"];
+
+function checkScaleAndScope() {
+  const issues = [];
+  const W = T.WEB;
+  const roles = Object.keys(W.px);
+  let rolesChecked = 0, leavesChecked = 0;
+
+  // (1) escala derivada
+  if (!roles.length) issues.push("font.scale.step.*: no hay ningún rol mapeado");
+  for (const r of roles) {
+    rolesChecked++;
+    if (W.px[r] < MIN_ROLE_PX)
+      issues.push("font.scale.step." + r + ": paso " + W.step[r] + " da " + W.px[r] +
+        " px, por debajo del mínimo de " + MIN_ROLE_PX + " px");
+  }
+  if (roles.includes("body") && W.px.body !== W.basePx)
+    issues.push("font.scale.step.body: el cuerpo web debe ser exactamente la base (" +
+      W.basePx + " px) y da " + W.px.body + " px");
+  const maxRole = roles.reduce((a, b) => (W.px[b] > W.px[a] ? b : a), roles[0]);
+  if (roles.includes("h1") && !(W.px[maxRole] > W.px.h1))
+    issues.push("font.scale.step: falta un paso display por encima de H1 (hero)");
+
+  // (1b) ningún rol se queda fuera de la tabla [GEN] de tipografía
+  const tipo = path.join(ROOT, "02_identidad-visual", "tipografia.md");
+  if (!fs.existsSync(tipo)) issues.push("02_identidad-visual/tipografia.md: ARCHIVO FALTANTE");
+  else {
+    const src = fs.readFileSync(tipo, "utf8");
+    for (const r of roles)
+      if (!src.includes("`font.size.web." + r + "`"))
+        issues.push("02_identidad-visual/tipografia.md: el rol `font.size.web." + r +
+          "` no aparece en ninguna tabla");
+  }
+
+  // (2) scope por plataforma
+  for (const k of Object.keys(T.flat)) {
+    const top = k.split(".")[0];
+    if (!TOP_LEVEL_GROUPS.includes(top))
+      issues.push("tokens.json: grupo de primer nivel `" + top + "` fuera de la lista cerrada de la taxonomía");
+    if (!/^(font\.size|space)\./.test(k)) continue;
+    const v = deep(T.flat[k]);
+    if (!isObj(v) || !("unit" in v)) continue;
+    leavesChecked++;
+    const isWeb = k.startsWith("font.size.web.") || k.startsWith("space.web.");
+    const want = isWeb ? WEB_UNITS : PRINT_UNITS;
+    if (!want.includes(v.unit))
+      issues.push("tokens.json: `" + k + "` está en " + v.unit + " y el scope " +
+        (isWeb ? "web exige px o rem" : "de impresión exige pt"));
+  }
+  return { issues, rolesChecked, leavesChecked };
+}
+
 /* ========= [B4] CSS/HTML de Squarespace: solo hex de la paleta ============ */
 const WEB_IMPL_DIR = path.join(ROOT, "04_componentes", "web", "squarespace");
 function checkWebCss() {
@@ -264,6 +347,9 @@ function emitBundle(outDir) {
   const elevVars = pick("elevation.").map((k) => cssVar("elevation-" + k.split(".")[1], T.flat[k]));
   const motionVars = pick("motion.").map((k) => cssVar(k.replace("motion.", "").replace(".", "-"), T.flat[k]));
   const fontVars = pick("font.family.").map((k) => cssVar("font-" + k.split(".")[2], T.flat[k]));
+  // Escala de pantalla: derivada de font.scale, no almacenada en tokens.json.
+  const sizeVars = pick("font.size.web.").map((k) => cssVar("font-size-" + k.split(".")[3], T.flat[k]));
+  const lhVars = pick("font.lineHeight.web.").map((k) => cssVar("line-height-" + k.split(".")[3], T.flat[k]));
   const spaceVars = pick("space.").map((k) => cssVar("space-" + k.split(".")[1], T.flat[k]));
   const cssOut = [
     "/* FUCAI — variables CSS generadas desde 03_tokens/tokens.json. NO editar a mano. */",
@@ -275,6 +361,8 @@ function emitBundle(outDir) {
     "  /* Elevación (box-shadow) */", elevVars.join("\n"),
     "  /* Movimiento */", motionVars.join("\n"),
     "  /* Tipografía */", fontVars.join("\n"),
+    "  /* Escala de pantalla (derivada de font.scale) */", sizeVars.join("\n"),
+    "  /* Interlineado de pantalla, por tramos */", lhVars.join("\n"),
     "  /* Espaciado */", spaceVars.join("\n"),
     "}", "",
   ].join("\n");
@@ -399,7 +487,14 @@ function main() {
   if (rw.issues.length) rw.issues.forEach((i) => console.log("    ✗ " + i));
   else console.log("    ✓ todos los hex del CSS/HTML pertenecen a la paleta");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues);
+  console.log("\n[B6] Escala web derivada y scope por plataforma:");
+  const rs = checkScaleAndScope();
+  console.log("    roles de escala: " + rs.rolesChecked + " (ningún rol < " + MIN_ROLE_PX +
+    " px, cuerpo = base, hay paso display) | hojas con unidad verificadas: " + rs.leavesChecked);
+  if (rs.issues.length) rs.issues.forEach((i) => console.log("    ✗ " + i));
+  else console.log("    ✓ la escala cumple sus restricciones y cada token respeta su scope");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -415,4 +510,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, emitBundle, GEN_TARGETS };

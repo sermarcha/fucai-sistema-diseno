@@ -13,9 +13,10 @@ familias quemados.
 - C: colores en HEX sin '#' (openpyxl), mismas claves que el skill.
 - FONT: {"heading": "Space Grotesk", "body": "Calibri"}.
 - PT: tamaños tipográficos en puntos (escala Word/PDF).
+- WEB: escala de PANTALLA derivada de font.scale — {step, px, rem, lineHeight}.
 - raw(path): valor resuelto de cualquier token.
 """
-import json, os, re
+import json, math as _math, os, re
 
 _TOKENS_PATH = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "03_tokens", "tokens.json"))
 with open(_TOKENS_PATH, encoding="utf-8") as _f:
@@ -79,6 +80,53 @@ def _ramp(name):
 RAMP_ORANGE = _ramp("naranja")   # serie general
 RAMP_GREEN = _ramp("verde")      # serie de territorio/naturaleza
 RAMP_NEUTRAL = _ramp("neutral")  # ejes/líneas/etiquetas
+
+
+# --- Escala tipográfica WEB derivada por fórmula (font.scale) ----------------
+# Espejo EXACTO de scripts/lib/tokens.js. tokens.json guarda solo base, razón y
+# el mapa rol → paso; los tamaños se derivan aquí. Regla de redondeo: entero más
+# cercano en px, con la mitad hacia arriba (round() de Python redondea al par,
+# que NO es lo que hace Math.round de JS); el rem es px ÷ base.
+# La paridad JS ↔ Python la verifica scripts/check-parity.py en CI.
+_SCALE_BASE_PX = raw("font.scale.base")["value"]
+_SCALE_RATIO = raw("font.scale.ratio")
+
+
+def scale_px(step):
+    return int(_math.floor(_SCALE_BASE_PX * (_SCALE_RATIO ** step) + 0.5))
+
+
+def scale_rem(step):
+    return scale_px(step) / _SCALE_BASE_PX
+
+
+WEB_STEP, WEB_PX, WEB_REM = {}, {}, {}
+for _k in _leaves:
+    if not _k.startswith("font.scale.step."):
+        continue
+    _role = _k[len("font.scale.step."):]
+    _step = _resolve(_leaves[_k])
+    WEB_STEP[_role] = _step
+    WEB_PX[_role] = scale_px(_step)
+    WEB_REM[_role] = scale_rem(_step)
+
+# Interlineado web por tramos: < 20 px → body · 20–31 px → heading · ≥ 32 px → display.
+_LH = {"body": raw("font.lineHeight.web.body"),
+       "heading": raw("font.lineHeight.web.heading"),
+       "display": raw("font.lineHeight.web.display")}
+
+
+def web_line_height(px):
+    if px >= 32:
+        return _LH["display"]
+    if px >= 20:
+        return _LH["heading"]
+    return _LH["body"]
+
+
+WEB_LH = {r: web_line_height(px) for r, px in WEB_PX.items()}
+WEB = {"step": WEB_STEP, "px": WEB_PX, "rem": WEB_REM, "lineHeight": WEB_LH,
+       "basePx": _SCALE_BASE_PX, "ratio": _SCALE_RATIO}
 
 
 TOKENS_PATH = _TOKENS_PATH
