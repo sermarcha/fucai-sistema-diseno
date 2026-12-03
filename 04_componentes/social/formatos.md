@@ -12,6 +12,7 @@ guarda, junto a su medida, **de dónde salió y cuándo se comprobó**, y `[B12]
 `scripts/build-skill.js` falla si a alguno le falta ese dato y avisa cuando pasa
 de doce meses.
 
+<!-- medidas-libres: el 1080 × 1350 de abajo es el contraejemplo, no un lienzo -->
 No es una precaución teórica. El repositorio traía nueve tamaños en prosa
 (`skill/fucai-branding/references/canva.md`) sin una sola fuente. Al comprobarlos
 el **2026-12-03** contra la documentación de Meta, el lienzo principal estaba
@@ -89,6 +90,7 @@ son decisiones de marca, no datos de plataforma.
 | Altura del texto sobre imagen | `social.marca.textoMin` | 0.03 | Del ancho del lienzo |
 | Margen del borde | `social.marca.margen` | 0.05 | Del lado corto del lienzo |
 
+<!-- medidas-libres: se vuelve a citar el 1080 × 1350 obsoleto como ejemplo -->
 **Por qué fracciones y no píxeles.** Lo que decide si un logo se lee es el tamaño
 con el que la pieza se **renderiza** en el teléfono de quien mira, y eso es
 proporcional al lienzo. Una fracción vale igual en 1080 que en 1440; un número en

@@ -19,6 +19,9 @@
 | Reglas de contraste y accesibilidad | `06_accesibilidad/` |
 | Piezas reutilizables y reglas técnicas | `04_componentes/` |
 | Reglas de marca para mapas (cartografía) | `04_componentes/cartografia/` |
+| Lienzos de redes, zonas seguras y producción de imprenta | `03_tokens/tokens.json` (`social.*`, `print.*`) narrado en `04_componentes/social/formatos.md` |
+| Qué plantilla de redes existe y qué trabajo hace | `04_componentes/social/plantillas.md` |
+| Convención de nombres de grupos e imagen de WhatsApp | `04_componentes/social/canales/whatsapp.md` |
 | Reglas de marca para correo (notificación, boletín, firma) | `04_componentes/email/sistema-de-correo.md` |
 | Construcción de notificaciones en AppSheet | `04_componentes/appsheet/notificaciones-correo.md` |
 | Estilo generativo de imagen ("Cristal FUCAI") | `02_identidad-visual/prompts-cristal.md` |

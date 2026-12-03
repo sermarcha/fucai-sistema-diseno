@@ -32,11 +32,19 @@ listan aquí como referencia operativa.
 | Facebook | Alcance amplio, comunidad y convocatoria local | Público, aliados locales, comunidades | `facebook.md` |
 | X | Vocería breve, coyuntura y diálogo público | Medios, público, sector | `x.md` |
 | TikTok | Narrativa cercana en video corto, públicos jóvenes | Público / ciudadanía joven | `tiktok.md` |
+| WhatsApp | **Conversación y coordinación** con territorios y aliados | Comunidades, aliados, equipo | `whatsapp.md` |
+
+WhatsApp es de otra naturaleza y conviene no leerlo como las demás: no es un
+canal de publicación sino de **conversación**, es probablemente el de más uso
+diario real, y sus reglas duras no son de composición sino de **protección de
+datos y de personas**. Tiene ficha propia por eso.
 
 Transversales a todas las redes:
 
 - `community-management.md` — cómo interactuar y responder, escalamiento, crisis y gobernanza del canal.
 - `inventario.md` — plantilla para registrar cuentas oficiales, responsables y línea base de métricas (a llenar por comunicaciones).
+- `../formatos.md` — los lienzos (`social.formato.*`), sus zonas seguras y de dónde sale cada medida.
+- `../plantillas.md` — las seis plantillas por función y el flujo de aprobación.
 
 ## Lo que comparten todos los canales
 

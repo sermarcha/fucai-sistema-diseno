@@ -394,6 +394,77 @@ function checkSocialFormats() {
   return { issues, warns, formatos };
 }
 
+/* ===== [B13] fichas de redes: sin medidas sueltas y sin formatos fantasma == */
+// La deriva de las medidas de red no entró por los tokens: entró por la prosa.
+// Nueve tamaños repartidos en siete archivos, cada uno escrito a mano, ninguno
+// con fuente, y el principal desactualizado. Mientras se puedan escribir a mano,
+// volverán.
+//
+// Tres comprobaciones sobre las fichas de redes:
+//
+//   1. Ningún par de píxeles escrito a mano (`1080×1350`) que no corresponda a
+//      un lienzo declarado en `social.formato.*`. Escape explícito para los
+//      contraejemplos, igual que el `paleta-libre` de [B5], y válido hasta el
+//      siguiente titular:   <!-- medidas-libres: motivo -->
+//   2. Todo `social.formato.X` citado en la prosa EXISTE en los tokens. Un
+//      enlace a un lienzo fantasma es peor que ninguno.
+//   3. Cada ficha cita al menos un lienzo. Una ficha de pieza que no dice en qué
+//      lienzo se compone deja la decisión a quien abra Canva.
+const SOCIAL_DIR = path.join(ROOT, "04_componentes", "social");
+const SOCIAL_EXTRA = ["skill/fucai-branding/references/canva.md"];
+const FICHAS_CON_LIENZO = ["post.md", "story.md", "carrusel.md", "plantillas.md", "formatos.md"];
+const LIBRES_RE = /<!--\s*medidas-libres:/;
+const PX_PAIR = /(\d{3,4})\s*[x×]\s*(\d{3,4})/g;
+const FORMATO_REF = /social\.formato\.([A-Za-z0-9_]+)/g;
+
+function checkSocialDocs() {
+  const issues = [];
+  let filesChecked = 0, pairsChecked = 0, exentos = 0;
+
+  const formatos = new Set(Object.keys(T.flat)
+    .filter((k) => k.startsWith(FORMAT_PREFIX))
+    .map((k) => k.slice(FORMAT_PREFIX.length).split(".")[0]));
+  // Pares legítimos: los (ancho, alto) que de verdad declara un lienzo.
+  const declarados = new Set();
+  for (const f of formatos) {
+    const a = T.flat[FORMAT_PREFIX + f + ".ancho"], h = T.flat[FORMAT_PREFIX + f + ".alto"];
+    if (isObj(a) && isObj(h)) declarados.add(a.value + "x" + h.value);
+  }
+
+  const walk = (dir) => fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    return e.isDirectory() ? walk(full) : (e.name.endsWith(".md") ? [full] : []);
+  }) : [];
+  const archivos = walk(SOCIAL_DIR).concat(SOCIAL_EXTRA.map((r) => path.join(ROOT, r)).filter((p) => fs.existsSync(p)));
+
+  for (const full of archivos) {
+    const rel = path.relative(ROOT, full).split(path.sep).join("/");
+    filesChecked++;
+    const src = fs.readFileSync(full, "utf8");
+    let libre = false;
+    for (const line of src.split("\n")) {
+      if (LIBRES_RE.test(line)) { libre = true; continue; }
+      if (/^#{1,6}\s/.test(line)) libre = false;
+      for (const m of line.matchAll(PX_PAIR)) {
+        const par = m[1] + "x" + m[2];
+        if (libre) { exentos++; continue; }
+        pairsChecked++;
+        if (!declarados.has(par))
+          issues.push(rel + ": medida suelta " + m[1] + "×" + m[2] +
+            " — no es ningún lienzo de `social.formato.*` (usa el token, o el escape `medidas-libres` si es un contraejemplo)");
+      }
+      for (const m of line.matchAll(FORMATO_REF)) {
+        if (!formatos.has(m[1]))
+          issues.push(rel + ": cita `social.formato." + m[1] + "`, que no existe en tokens.json");
+      }
+    }
+    if (FICHAS_CON_LIENZO.includes(path.basename(full)) && !FORMATO_REF.test(src))
+      issues.push(rel + ": no cita ningún `social.formato.*` — toda ficha de pieza dice en qué lienzo se compone");
+    FORMATO_REF.lastIndex = 0;
+  }
+  return { issues, filesChecked, pairsChecked, exentos };
+}
+
 /* ===================== [A] emitir el paquete dist/skill =================== */
 function section(md, title) { // extrae "## title" hasta el próximo "## "
   const re = new RegExp("(^|\\n)## " + title + "[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)");
@@ -567,7 +638,14 @@ function main() {
   else console.log("    ✓ todo formato declara fuente, fecha y estado, y su geometría cierra");
   rf.warns.forEach((w) => console.log("    ⚠ " + w));
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues, rf.issues);
+  console.log("\n[B13] Fichas de redes — sin medidas sueltas, sin lienzos fantasma:");
+  const rs = checkSocialDocs();
+  console.log("    archivos: " + rs.filesChecked + " | pares de píxeles verificados: " + rs.pairsChecked +
+              " | exentos con `medidas-libres`: " + rs.exentos);
+  if (rs.issues.length) rs.issues.forEach((i) => console.log("    ✗ " + i));
+  else console.log("    ✓ ninguna medida escrita a mano; todo lienzo citado existe");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rd.issues, rf.issues, rs.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -583,4 +661,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, checkSocialFormats, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkDocHex, checkContrastTables, checkThemes, checkWebCss, checkSocialFormats, checkSocialDocs, emitBundle, GEN_TARGETS };

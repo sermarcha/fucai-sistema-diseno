@@ -13,7 +13,16 @@
 
 ## Variantes / tamaños
 
-- IG/feed cuadrado **1080×1080** · LinkedIn 1200×627 · Facebook 1200×630.
+Las medidas no se escriben aquí: mandan los lienzos de `formatos.md`
+(`social.formato.*`), que guardan su fuente y su fecha de verificación.
+
+- **Por defecto:** `social.formato.vertical` (4:5) — es el que más superficie
+  ocupa en el feed sin que la aplicación lo recorte.
+- **Excepción:** `social.formato.cuadrado`, solo si el canal lo exige o si la
+  pieza se compone para la cuadrícula del perfil.
+
+> Las medidas que esta ficha traía antes (un tamaño distinto por red, todos sin
+> fuente) estaban desactualizadas. Ver `formatos.md`.
 
 ## Reglas críticas
 

@@ -10,8 +10,13 @@ o mensaje institucional sobre fondo de color.
 
 ## Variantes / tamaños
 
-- IG/FB Stories y Reels **1080×1920**. Respetar zonas seguras superior/inferior
-  (evitar texto bajo los controles de la app).
+Lienzo `social.formato.completo` (9:16), definido en `formatos.md` con su fuente
+y su fecha. Sirve igual para historias, reels, video corto y estado de WhatsApp.
+
+**Zonas seguras.** La interfaz de la aplicación tapa una franja arriba (nombre de
+cuenta y controles) y otra abajo (campo de respuesta y botón de compartir). Ahí
+no va texto, ni logo, ni el rostro de nadie. Las fracciones exactas están en
+`social.formato.completo.zonaSegura.arriba` y `.abajo`, y hoy son `[POR CONFIRMAR]`.
 
 ## Reglas críticas
 

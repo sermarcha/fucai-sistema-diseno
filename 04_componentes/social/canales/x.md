@@ -25,7 +25,13 @@ Medios y periodistas · sector social y académico · público informado · alia
 
 ## Especificaciones (referencia de plataforma)
 
-- Imagen horizontal recomendada **1200×675** (16:9); también sirve **1080×1080**.
+Las medidas no se escriben aquí. Mandan los lienzos de `../formatos.md`
+(`social.formato.*`), que guardan de dónde salió cada número y cuándo se
+comprobó por última vez. Las que esta ficha traía antes venían sin fuente.
+
+- `[POR CONFIRMAR]` X no tiene lienzo en `social.formato.*` todavía, por la
+  misma razón que LinkedIn: `inventario.md` no confirma la cuenta. Ver
+  `../formatos.md`.
 - Texto muy breve: el gancho debe caber sin recorte.
 
 ## Copy y estilo

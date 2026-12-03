@@ -25,9 +25,15 @@ a la red.
 
 ## Especificaciones (referencia de plataforma)
 
-- Post **1200×630**.
-- Portada de página **820×312**.
-- Stories/Reels **1080×1920**.
+Las medidas no se escriben aquí. Mandan los lienzos de `../formatos.md`
+(`social.formato.*`), que guardan de dónde salió cada número y cuándo se
+comprobó por última vez. Las que esta ficha traía antes venían sin fuente.
+
+- Post: `social.formato.vertical` (Meta recomienda la misma resolución que en
+  el feed de Instagram).
+- Stories/Reels: `social.formato.completo`.
+- Portada de página: `[POR CONFIRMAR]` — no entra todavía en los tokens porque
+  no se pudo verificar en documentación oficial de Meta (ver `../formatos.md`).
 
 ## Copy y estilo
 

@@ -29,9 +29,15 @@ organizaciones indígenas) · sector social y público especializado.
 
 ## Especificaciones (referencia de plataforma)
 
-- Post cuadrado **1080×1080** o horizontal **1200×627**.
-- Banner de página **1584×396**.
-- Documento/carrusel: páginas a **1080×1080** o **1080×1350**.
+Las medidas no se escriben aquí. Mandan los lienzos de `../formatos.md`
+(`social.formato.*`), que guardan de dónde salió cada número y cuándo se
+comprobó por última vez. Las que esta ficha traía antes venían sin fuente.
+
+- `[POR CONFIRMAR]` LinkedIn no tiene lienzo en `social.formato.*` todavía:
+  `inventario.md` aún no confirma si la cuenta está activa, y el sistema no
+  tokeniza medidas de una red que quizá no se use. Mientras tanto, componer en
+  `social.formato.vertical` y verificar en la documentación de LinkedIn antes de
+  publicar. Ver `../formatos.md`.
 
 ## Copy y estilo
 

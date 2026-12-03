@@ -27,8 +27,15 @@ Público / ciudadanía (perfil 5) · aliados · simpatizantes de la causa.
 
 ## Especificaciones (referencia de plataforma)
 
-- Feed cuadrado **1080×1080** o vertical **1080×1350**.
-- Stories y Reels **1080×1920**; respetar zonas seguras superior/inferior.
+Las medidas no se escriben aquí. Mandan los lienzos de `../formatos.md`
+(`social.formato.*`), que guardan de dónde salió cada número y cuándo se
+comprobó por última vez. Las que esta ficha traía antes venían sin fuente.
+
+- Feed: `social.formato.vertical` por defecto; `social.formato.cuadrado` solo
+  si la pieza se compone para la cuadrícula del perfil.
+- Stories y Reels: `social.formato.completo`, con sus zonas seguras.
+- **Ojo con la cuadrícula:** una pieza vertical se muestra recortada a 1:1 en el
+  perfil. El elemento focal va dentro del cuadrado central.
 
 ## Copy y estilo
 

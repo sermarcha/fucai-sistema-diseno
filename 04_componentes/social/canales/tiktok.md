@@ -26,8 +26,15 @@ Público / ciudadanía joven · simpatizantes nuevos de la causa.
 
 ## Especificaciones (referencia de plataforma)
 
-- Vertical **1080×1920** (9:16). Respetar zonas seguras: la interfaz tapa bordes
-  inferior y derecho; no poner texto clave ahí.
+Las medidas no se escriben aquí. Mandan los lienzos de `../formatos.md`
+(`social.formato.*`), que guardan de dónde salió cada número y cuándo se
+comprobó por última vez. Las que esta ficha traía antes venían sin fuente.
+
+- Vertical: `social.formato.completo` (9:16), el mismo lienzo que historias y
+  reels. Respetar sus zonas seguras: la interfaz tapa la franja inferior y, en
+  TikTok, también el borde derecho con los botones de interacción.
+- `[POR CONFIRMAR]` TikTok no publica una ficha de especificaciones accesible
+  sin sesión: la franja derecha no está tokenizada (ver `../formatos.md`).
 
 ## Copy y estilo
 

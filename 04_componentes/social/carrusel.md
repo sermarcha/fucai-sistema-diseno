@@ -13,7 +13,7 @@ momentos de alta intensidad (gancho, cierre), siempre que la mayoría de lámina
 respire en blanco, arena y fotografía real. La energía visual es bienvenida;
 la saturación permanente, no.
 
-## Anatomía (5–9 láminas, 1080×1350)
+## Anatomía (5–9 láminas, lienzo `social.formato.vertical`)
 
 1. **Gancho (L1).** Foto real + degradado oscuro + título Space Grotesk Bold, o
    fondo naranja/verde a sangre con título blanco grande. Una pregunta o
@@ -70,9 +70,14 @@ todas las láminas.
 
 ## Variantes / tamaños
 
-- **1080×1350 (4:5) es el default** (IG/FB/LinkedIn). 1080×1080 solo si el canal
-  lo exige. 5–9 láminas; el arco completo (gancho → desarrollo → dato → cierre)
-  no se sacrifica por brevedad.
+- **`social.formato.vertical` (4:5) es el default.** `social.formato.cuadrado`
+  solo si el canal lo exige. Las medidas mandan desde `formatos.md`, que guarda
+  su fuente y su fecha: las que esta ficha traía antes venían sin fuente y
+  estaban desactualizadas.
+- 5–9 láminas; el arco completo (gancho → desarrollo → dato → cierre) no se
+  sacrifica por brevedad.
+- **Recorte del perfil:** en la cuadrícula de Instagram la lámina se ve recortada
+  a 1:1. El gancho se compone con su elemento focal dentro del cuadrado central.
 
 ### Carrusel testimonial (6 láminas)
 

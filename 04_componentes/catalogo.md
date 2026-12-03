@@ -32,10 +32,13 @@
 | Slide de contenido | `presentacion/slide-contenido.md` | Estable | `fucai_pptx.js → contentSlide` |
 | Patrones de vista AppSheet | `appsheet/patrones.md` | Borrador | tokens `appsheet.*` (sin builder) |
 | Notificaciones por correo (AppSheet) | `appsheet/notificaciones-correo.md` | Borrador | directrices de construcción (sin builder) |
+| Formatos de redes e imprenta | `social/formatos.md` | Borrador | tokens `social.*` y `print.*`; verificado por `[B12]` |
+| Plantillas de redes por función | `social/plantillas.md` | Borrador | Canva (brand kit); seis plantillas |
 | Post de redes | `social/post.md` | Borrador | Canva (brand kit) |
 | Story de redes | `social/story.md` | Borrador | Canva (brand kit) |
 | Carrusel de redes | `social/carrusel.md` | Borrador | Canva (brand kit) |
 | Guías por canal social | `social/canales/` | Borrador | estrategia por red (LinkedIn, Instagram, Facebook, X, TikTok) |
+| Canal WhatsApp (grupos, estado, datos) | `social/canales/whatsapp.md` | Borrador | convención de nombres e imagen de grupo |
 | Community management y gobernanza | `social/canales/community-management.md` | Borrador | marco de interacción, escalamiento y crisis |
 | Inventario de canales y métricas | `social/canales/inventario.md` | Plantilla | a llenar por comunicaciones |
 | Sistema de correo (capítulo del medio) | `email/sistema-de-correo.md` | Borrador | paleta, tipografía y anatomía común |
