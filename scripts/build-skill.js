@@ -326,6 +326,60 @@ function checkWebCss() {
   return { issues, filesChecked, hexChecked };
 }
 
+/* ===== [B7] regla de cadena de la taxonomía: componente -> semantico -> primitivo = */
+// `03_tokens/taxonomia.md` fija tres reglas innegociables que hasta ahora solo
+// vivian en prosa. Son exactamente las que hacen que un alias como
+// `radius.element` sea fiable: si alguien bajara un hex a un semantico o dejara
+// que un token de componente apuntara directo a la paleta, la cadena de un solo
+// punto de cambio se rompe sin que nada avise.
+//
+//   1. Ningun hex literal fuera de `color.*`.
+//   2. Los semanticos (surface, brand, accent, text) SOLO referencian primitivos.
+//   3. Los de componente (docx, pptx, appsheet, email) NO apuntan a un primitivo:
+//      pasan por un semantico. Excepcion documentada: `dataviz.ramp.*`, donde cada
+//      paso referencia un primitivo a proposito (taxonomia.md).
+//   4. Todo alias resuelve: ninguna referencia rota ni ciclica.
+const SEMANTIC_GROUPS = ["surface", "brand", "accent", "text"];
+const COMPONENT_GROUPS = ["docx", "pptx", "appsheet", "email"];
+const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const REF_RE = /^\{([^}]+)\}$/;
+
+function checkChain() {
+  const issues = [];
+  let leavesChecked = 0, aliasesChecked = 0;
+  for (const [k, rawValue] of Object.entries(T.leaves)) {
+    leavesChecked++;
+    const top = k.split(".")[0];
+    const refMatch = typeof rawValue === "string" ? rawValue.trim().match(REF_RE) : null;
+
+    // (1) hex literal solo en color.*
+    if (typeof rawValue === "string" && HEX_RE.test(rawValue.trim()) && top !== "color")
+      issues.push("`" + k + "` = " + rawValue + ": hex literal fuera de color.* (regla 1 de la taxonomía)");
+
+    if (!refMatch) {
+      // (2) un semántico sin referencia es un valor crudo donde no debe haberlo
+      if (SEMANTIC_GROUPS.includes(top))
+        issues.push("`" + k + "`: un token semántico debe referenciar un primitivo, no traer un valor propio");
+      continue;
+    }
+    aliasesChecked++;
+    const target = refMatch[1];
+
+    // (4) la referencia existe y resuelve
+    if (!(target in T.leaves)) { issues.push("`" + k + "` → {" + target + "}: referencia rota"); continue; }
+    try { T.resolve(rawValue); } catch (e) { issues.push("`" + k + "`: " + e.message); continue; }
+
+    // (2) semántico → primitivo
+    if (SEMANTIC_GROUPS.includes(top) && !target.startsWith("color."))
+      issues.push("`" + k + "` → {" + target + "}: un semántico solo referencia primitivos de color.* (regla 2)");
+
+    // (3) componente ↛ primitivo (dataviz.ramp.* es la excepción documentada)
+    if (COMPONENT_GROUPS.includes(top) && target.startsWith("color."))
+      issues.push("`" + k + "` → {" + target + "}: un token de componente no apunta directo a la paleta; pasa por un semántico (regla 2)");
+  }
+  return { issues, leavesChecked, aliasesChecked };
+}
+
 /* ===================== [A] emitir el paquete dist/skill =================== */
 function section(md, title) { // extrae "## title" hasta el próximo "## "
   const re = new RegExp("(^|\\n)## " + title + "[^\\n]*\\n([\\s\\S]*?)(?=\\n## |$)");
@@ -499,7 +553,13 @@ function main() {
   if (rs.issues.length) rs.issues.forEach((i) => console.log("    ✗ " + i));
   else console.log("    ✓ la escala cumple sus restricciones y cada token respeta su scope");
 
-  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues);
+  console.log("\n[B7] Cadena de la taxonomía (componente → semántico → primitivo):");
+  const rk = checkChain();
+  console.log("    tokens: " + rk.leavesChecked + " | alias resueltos: " + rk.aliasesChecked);
+  if (rk.issues.length) rk.issues.forEach((i) => console.log("    \u2717 " + i));
+  else console.log("    \u2713 ningún hex fuera de color.* y cada nivel referencia al que le toca");
+
+  const allIssues = [].concat(r.issues, rc.issues, rt.issues, rw.issues, rs.issues, rk.issues);
 
   if (PACKAGE) {
     const pkg = packageSkill();
@@ -515,4 +575,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, emitBundle, GEN_TARGETS };
+module.exports = { buildBrandConstants, checkGenTables, checkContrastTables, checkThemes, checkWebCss, checkScaleAndScope, checkChain, emitBundle, GEN_TARGETS };

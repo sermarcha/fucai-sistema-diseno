@@ -6,7 +6,7 @@
 ## Anatomía / variantes
 
 - **Primario:** fondo `brand.primary` (naranja), texto `text.onColor` (blanco),
-  radio 4 px.
+  radio `radius.element` (4 px).
 - **Secundario:** borde naranja, fondo transparente, texto naranja.
 - **Enlace:** naranja, sin subrayado en normal, subrayado en hover.
 
@@ -34,6 +34,9 @@
 
 ## Tokens
 
-`brand.primary`, `text.onColor`, `accent.hover` (hover/activo), `radius.sm` (4 px),
+`brand.primary`, `text.onColor`, `accent.hover` (hover/activo), `radius.element`
+(4 px, alias de `radius.sm`), `font.size.web.body` (16 px) y
+`font.lineHeight.web.body`, `space.web.*` para el relleno, y
 `motion.duration.fast` + `motion.easing.standard` (transición de hover/foco).
-Detalle en `02_identidad-visual/forma-y-profundidad.md` y `movimiento.md`.
+Detalle en `02_identidad-visual/forma-y-profundidad.md`, `tipografia.md`,
+`espaciado-y-layout.md` y `movimiento.md`.
